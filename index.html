@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>DJ Deck 4 — Fiesta YouTube + FX + MIC</title>
+  <title>DJ Deck 4 — Agente IA + YouTube + FX + MIC</title>
   <style>
     :root {
       --bg: #0a0b10; --panel: #13151f; --panel-light: #1c2030; --border: #2a2f45; --text: #e8ecf8; --muted: #8b93b5;
-      --deck-a: #00e5ff; --deck-b: #00ff9d; --deck-c: #ff4fd8; --deck-d: #ffb800; --danger: #ff4757;
+      --deck-a: #00e5ff; --deck-b: #00ff9d; --deck-c: #ff4fd8; --deck-d: #ffb800; --danger: #ff4757; --ai: #a29bfe;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: radial-gradient(circle at top, #181c2e 0%, var(--bg) 60%); color: var(--text); min-height: 100vh; padding: 12px 12px 130px; }
@@ -21,6 +21,15 @@
     @keyframes pulseMic { 0%,100% { box-shadow: 0 0 10px rgba(255,71,87,.6); } 50% { box-shadow: 0 0 22px rgba(255,71,87,1); } }
     .mic-bar { display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; background: rgba(255,71,87,.1); border: 1px solid rgba(255,71,87,.45); border-radius: 12px; margin-bottom: 12px; font-size: .78rem; }
     .mic-bar.open { display: flex; } .decks-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+    .ai-panel { background: linear-gradient(145deg,rgba(28,25,48,.96),rgba(19,21,31,.96)); border: 1px solid rgba(162,155,254,.45); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 22px rgba(0,0,0,.35); }
+    .ai-header,.ai-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .ai-header { justify-content: space-between; }
+    .ai-title { font-weight: 800; font-size: .95rem; color: var(--ai); display: flex; align-items: center; gap: 8px; }
+    .ai-status { font-size: .75rem; color: var(--muted); background: rgba(0,0,0,.3); padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border); }
+    .ai-controls input[type=text] { flex: 1; min-width: 190px; background: #0c0e16; border: 1px solid var(--border); color: var(--text); padding: 9px 11px; border-radius: 8px; font-size: .82rem; outline: none; }
+    .ai-controls input[type=text]:focus { border-color: var(--ai); }
+    .ai-auto-btn.on { background: var(--deck-b); color: #090b10; border-color: var(--deck-b); box-shadow: 0 0 12px rgba(0,255,157,.5); }
+    .ai-log { font-size: .78rem; color: #d6dbef; background: #0b0d14; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; line-height: 1.4; min-height: 36px; }
     @media (max-width:900px) { .decks-grid { grid-template-columns: 1fr; } }
     .deck { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 25px rgba(0,0,0,.35); position: relative; overflow: hidden; }
     .deck::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent,var(--deck-a)); }
@@ -70,12 +79,12 @@
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(5,6,12,.8); backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; } .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; max-width: 560px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
     .modal h2 { font-size: 1.05rem; color: var(--deck-a); } .modal p,.modal li { font-size: .84rem; line-height: 1.45; color: var(--text); }
-    .modal ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; } .modal input[type=text] { width: 100%; background: #0c0e16; border: 1px solid var(--border); color: var(--text); padding: 9px 10px; border-radius: 8px; font-size: .82rem; }
+    .modal ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }     .modal input[type=text],.modal select { width: 100%; background: #0c0e16; border: 1px solid var(--border); color: var(--text); padding: 9px 10px; border-radius: 8px; font-size: .82rem; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand"><span>🎧 DJ DECK 4</span><span class="badge">BRAVE · GITHUB PAGES</span></div>
+    <div class="brand"><span>🎧 DJ DECK 4</span><span class="badge">AGENTE IA · BRAVE</span></div>
     <div class="header-actions">
       <button class="btn btn-mic" id="micToggleBtn" onclick="toggleMic()">🎙️ MIC OFF</button>
       <button class="btn" onclick="openModal('apiModal')">⚙️ API</button>
@@ -88,16 +97,28 @@
     <div class="mic-control"><span>VOL MIC</span><input type="range" id="micGain" min="0" max="200" value="120" style="width:90px; --accent:#ff4757;" /><span id="micGainVal">120%</span></div>
     <div class="mic-control"><span>BAJAR MÚSICA A</span><input type="range" id="duckLevel" min="0" max="100" value="25" style="width:90px; --accent:#ffb800;" /><span id="duckLevelVal">25%</span></div>
   </div>
+  <section class="ai-panel">
+    <div class="ai-header">
+      <div class="ai-title">🤖 AGENTE DJ IA <span style="font-size:.72rem;color:var(--muted);font-weight:600;">(Voz + Mezcla + FX)</span></div>
+      <span class="ai-status" id="aiStatus">En espera</span>
+    </div>
+    <div class="ai-controls">
+      <input type="text" id="aiPrompt" placeholder="Pídele algo: 'Pon vallenato fiesta y tira corneta'..." />
+      <button class="btn btn-primary" style="--accent:var(--ai);" onclick="askAgent()">▶ EJECUTAR</button>
+      <button class="btn ai-auto-btn" id="aiAutoBtn" onclick="toggleAiAuto()">🤖 PILOTO: OFF</button>
+    </div>
+    <div class="ai-log" id="aiLog">💬 Listo para mezclar. Escribe una orden arriba o activa <b>PILOTO</b> para que yo anime y cambie de tema solo.</div>
+  </section>
   <main class="decks-grid" id="decksGrid"></main>
   <section class="fx-panel">
     <div class="fx-header"><div class="fx-title">🎛️ BOTONERA FX & SONIDOS VIRALES</div><div class="fx-vol"><span>VOL FX</span><input type="range" id="fxVol" min="0" max="100" value="85" style="width:90px; --accent:#ffcf40;" /><span id="fxVolVal">85%</span></div></div>
     <div class="fx-grid">
-      <button class="fx-pad" style="--pad-color:#ff4757;" onclick="playSynthFX('airhorn', this)"><span class="fx-emoji">📯</span><span>Corneta DJ</span></button>
-      <button class="fx-pad" style="--pad-color:#00e5ff;" onclick="playSynthFX('siren', this)"><span class="fx-emoji">🚨</span><span>Sirena</span></button>
-      <button class="fx-pad" style="--pad-color:#00ff9d;" onclick="playSynthFX('laser', this)"><span class="fx-emoji">⚡</span><span>Láser</span></button>
-      <button class="fx-pad" style="--pad-color:#ffb800;" onclick="playSynthFX('badumtss', this)"><span class="fx-emoji">🥁</span><span>Ba-Dum-Tss</span></button>
-      <button class="fx-pad" style="--pad-color:#ff4fd8;" onclick="playSynthFX('drop', this)"><span class="fx-emoji">💣</span><span>Bass Drop</span></button>
-      <button class="fx-pad" style="--pad-color:#a29bfe;" onclick="playSynthFX('duck', this)"><span class="fx-emoji">🦆</span><span>Pato</span></button>
+      <button class="fx-pad" id="fx-airhorn" style="--pad-color:#ff4757;" onclick="playSynthFX('airhorn', this)"><span class="fx-emoji">📯</span><span>Corneta DJ</span></button>
+      <button class="fx-pad" id="fx-siren" style="--pad-color:#00e5ff;" onclick="playSynthFX('siren', this)"><span class="fx-emoji">🚨</span><span>Sirena</span></button>
+      <button class="fx-pad" id="fx-laser" style="--pad-color:#00ff9d;" onclick="playSynthFX('laser', this)"><span class="fx-emoji">⚡</span><span>Láser</span></button>
+      <button class="fx-pad" id="fx-badumtss" style="--pad-color:#ffb800;" onclick="playSynthFX('badumtss', this)"><span class="fx-emoji">🥁</span><span>Ba-Dum-Tss</span></button>
+      <button class="fx-pad" id="fx-drop" style="--pad-color:#ff4fd8;" onclick="playSynthFX('drop', this)"><span class="fx-emoji">💣</span><span>Bass Drop</span></button>
+      <button class="fx-pad" id="fx-duck" style="--pad-color:#a29bfe;" onclick="playSynthFX('duck', this)"><span class="fx-emoji">🦆</span><span>Pato</span></button>
     </div>
     <div class="custom-fx-section">
       <div class="custom-fx-header"><span>🔊 <b>Audios virales (carpeta <code>sonidos/</code>):</b> fijos en tu GitHub Pages + extras</span><label class="upload-label">➕ Agregar audio(s)<input type="file" id="fxUpload" accept="audio/*" multiple style="display:none;" /></label></div>
@@ -109,11 +130,16 @@
     <div class="cf-slider-row"><button class="btn" id="autoMixBtn">AUTO MIX</button><input type="range" id="crossfader" min="0" max="100" value="50" /><button class="btn" id="stopAllBtn" style="color:#ff7a85;">STOP</button></div>
   </div></div>
   <div class="modal-backdrop" id="apiModal"><div class="modal">
-    <h2>⚙️ Clave del Buscador de YouTube (Opcional)</h2><p>Pega tu <b>YouTube Data API v3 Key</b> para que los resultados de búsqueda aparezcan directo dentro de cada plato. Se guarda solo en tu navegador.</p>
-    <input type="text" id="apiKeyInput" placeholder="AIzaSy..." /><div style="display:flex; gap:8px; justify-content:flex-end;"><button class="btn" onclick="clearApiKey()">Borrar</button><button class="btn" onclick="closeModal('apiModal')">Cerrar</button><button class="btn btn-primary" style="--accent:#00e5ff;" onclick="saveApiKey()">Guardar</button></div>
+    <h2>⚙️ Configuración (YouTube + Agente DJ IA)</h2>
+    <div><label>YouTube Data API v3 Key (para buscar dentro de cada plato)</label><input type="text" id="apiKeyInput" placeholder="AIzaSy..." /></div>
+    <div><label>Cerebro del Agente DJ IA</label><select id="aiProviderSelect" onchange="toggleProviderFields()"><option value="local">Solo local (sin clave ni servidor)</option><option value="ollama">Ollama Local (http://localhost:11434)</option><option value="gemini">Gemini API (Google AI Studio)</option></select></div>
+    <div id="ollamaFields" style="display:none;"><label>Modelo de Ollama</label><input type="text" id="ollamaModelInput" placeholder="gemma4 o llama3.2" value="gemma4" /></div>
+    <div id="geminiFields" style="display:none;"><label>Gemini API Key (Google AI Studio)</label><input type="text" id="geminiKeyInput" placeholder="AIzaSy..." /></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;"><button class="btn" onclick="clearApiKeys()">Borrar todo</button><button class="btn" onclick="closeModal('apiModal')">Cerrar</button><button class="btn btn-primary" style="--accent:#00e5ff;" onclick="saveSettings()">Guardar</button></div>
   </div></div>
   <div class="modal-backdrop" id="helpModal"><div class="modal">
     <h2>🎈 Guía Súper Fácil (¿Qué hace cada botón?)</h2><ul>
+      <li><b>🤖 AGENTE DJ IA:</b> Pídele música, ambiente o efectos; activa PILOTO para que prepare el siguiente tema cuando falten 20 segundos.</li>
       <li><b>🎙️ MIC:</b> Tócalo para hablar; al encenderlo, la música baja automáticamente.</li><li><b>Buscador del plato:</b> Escribe una canción o pega un link y dale <b>BUSCAR</b>. Con una clave API aparecerán resultados aquí.</li>
       <li><b>▶ PLAY / ❚❚ PAUSA:</b> Arranca o detiene la música de ese plato.</li><li><b>SET CUE y CUE:</b> Guarda una posición y vuelve a ella.</li>
       <li><b>LOOP y CLR:</b> Marca inicio y fin para repetir un fragmento; CLR quita la repetición.</li><li><b>VOLUMEN:</b> Ajusta cada plato. <b>Velocidad:</b> Cambia la velocidad de reproducción.</li>
@@ -136,13 +162,66 @@
       { id: "D", side: "right", color: "#ffb800", label: "PLATO D (DER)" }
     ];
     const state = {}; let apiReady = false, masterVolume = 90, fxVolume = 85, crossfaderValue = 50, autoMixTimer = null, audioCtx = null;
-    let micActive = false, micStream = null, micGainNode = null, micGainValue = 120, duckLevel = 25;
+    let micActive = false, aiSpeaking = false, micStream = null, micGainNode = null, micGainValue = 120, duckLevel = 25;
+    let aiAutoMode = false, aiBusy = false, lastAutoDeckTrigger = null;
     const getApiKey = () => (localStorage.getItem("yt_dj_api_key") || "").trim();
-    function openModal(id) { if (id === "apiModal") document.getElementById("apiKeyInput").value = getApiKey(); document.getElementById(id).classList.add("open"); }
+    const getAiProvider = () => localStorage.getItem("yt_dj_ai_provider") || "local";
+    const getOllamaModel = () => (localStorage.getItem("yt_dj_ollama_model") || "gemma4").trim();
+    const getGeminiKey = () => (localStorage.getItem("yt_dj_gemini_key") || "").trim();
+    function toggleProviderFields() {
+      const provider = document.getElementById("aiProviderSelect").value;
+      document.getElementById("ollamaFields").style.display = provider === "ollama" ? "block" : "none";
+      document.getElementById("geminiFields").style.display = provider === "gemini" ? "block" : "none";
+    }
+    function openModal(id) {
+      if (id === "apiModal") {
+        document.getElementById("apiKeyInput").value = getApiKey();
+        document.getElementById("aiProviderSelect").value = getAiProvider();
+        document.getElementById("ollamaModelInput").value = getOllamaModel();
+        document.getElementById("geminiKeyInput").value = getGeminiKey();
+        toggleProviderFields();
+      }
+      document.getElementById(id).classList.add("open");
+    }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-    function saveApiKey() { const val = document.getElementById("apiKeyInput").value.trim(); localStorage.setItem("yt_dj_api_key", val); closeModal("apiModal"); alert(val ? "Clave guardada. Ya puedes buscar directo en cada plato." : "Clave vacía."); }
-    function clearApiKey() { localStorage.removeItem("yt_dj_api_key"); document.getElementById("apiKeyInput").value = ""; }
+    function saveSettings() {
+      localStorage.setItem("yt_dj_api_key", document.getElementById("apiKeyInput").value.trim());
+      localStorage.setItem("yt_dj_ai_provider", document.getElementById("aiProviderSelect").value);
+      localStorage.setItem("yt_dj_ollama_model", document.getElementById("ollamaModelInput").value.trim());
+      localStorage.setItem("yt_dj_gemini_key", document.getElementById("geminiKeyInput").value.trim());
+      closeModal("apiModal");
+      setAiLog("⚙️ Configuración guardada correctamente.");
+    }
+    function clearApiKeys() {
+      ["yt_dj_api_key", "yt_dj_ai_provider", "yt_dj_ollama_model", "yt_dj_gemini_key"].forEach(key => localStorage.removeItem(key));
+      document.getElementById("apiKeyInput").value = "";
+      document.getElementById("geminiKeyInput").value = "";
+      document.getElementById("ollamaModelInput").value = "gemma4";
+      document.getElementById("aiProviderSelect").value = "local";
+      toggleProviderFields();
+    }
     function getAudioCtx() { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; audioCtx = new AC(); } if (audioCtx.state === "suspended") audioCtx.resume(); return audioCtx; }
+    function setAiStatus(text) { document.getElementById("aiStatus").textContent = text; }
+    function setAiLog(html) { document.getElementById("aiLog").innerHTML = html; }
+    function escapeHtml(value) { return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]); }
+    function speakDJ(text) {
+      return new Promise(resolve => {
+        if (!text || !("speechSynthesis" in window)) { resolve(); return; }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "es-CO";
+        utterance.rate = 1.05;
+        utterance.pitch = 1.05;
+        aiSpeaking = true;
+        applyVolumes();
+        utterance.onend = utterance.onerror = () => {
+          aiSpeaking = false;
+          applyVolumes();
+          resolve();
+        };
+        window.speechSynthesis.speak(utterance);
+      });
+    }
     async function toggleMic() {
       const btn = document.getElementById("micToggleBtn"), bar = document.getElementById("micBar");
       if (!micActive) {
@@ -154,7 +233,7 @@
       } else { micActive = false; if (micGainNode) micGainNode.gain.value = 0; btn.textContent = "🎙️ MIC OFF"; btn.classList.remove("live"); bar.classList.remove("open"); applyVolumes(); }
     }
     document.getElementById("micGain").addEventListener("input", e => { micGainValue = Number(e.target.value); document.getElementById("micGainVal").textContent = `${micGainValue}%`; if (micActive && micGainNode) micGainNode.gain.value = micGainValue / 100; });
-    document.getElementById("duckLevel").addEventListener("input", e => { duckLevel = Number(e.target.value); document.getElementById("duckLevelVal").textContent = `${duckLevel}%`; if (micActive) applyVolumes(); });
+    document.getElementById("duckLevel").addEventListener("input", e => { duckLevel = Number(e.target.value); document.getElementById("duckLevelVal").textContent = `${duckLevel}%`; if (micActive || aiSpeaking) applyVolumes(); });
     function flashPad(btn) { if (!btn) return; btn.classList.add("hit"); setTimeout(() => btn.classList.remove("hit"), 180); }
     function createAudioPad(label, emoji, url, color) {
       const grid = document.getElementById("customFxGrid"), audio = new Audio(url); audio.preload = "auto";
@@ -163,7 +242,7 @@
     }
     function initRepoSounds() { REPOS_SOUNDS.forEach(s => createAudioPad(s.label, s.emoji, s.file, s.color)); }
     function playSynthFX(type, btn) {
-      flashPad(btn); const ctx = getAudioCtx(), now = ctx.currentTime, gainVal = (fxVolume / 100) * (masterVolume / 100);
+      flashPad(btn || document.getElementById(`fx-${type}`)); const ctx = getAudioCtx(), now = ctx.currentTime, gainVal = (fxVolume / 100) * (masterVolume / 100);
       if (type === "airhorn") [370,466,554,740].forEach(freq => { const osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = "sawtooth"; osc.frequency.setValueAtTime(freq,now); osc.frequency.linearRampToValueAtTime(freq*1.01,now+.65); gain.gain.setValueAtTime(.001,now); gain.gain.exponentialRampToValueAtTime(gainVal*.22,now+.02); gain.gain.setValueAtTime(gainVal*.18,now+.55); gain.gain.exponentialRampToValueAtTime(.001,now+.8); osc.connect(gain).connect(ctx.destination); osc.start(now); osc.stop(now+.82); });
       else if (type === "siren") { const osc=ctx.createOscillator(),gain=ctx.createGain(); osc.type="square"; osc.frequency.setValueAtTime(520,now); osc.frequency.linearRampToValueAtTime(1180,now+.35); osc.frequency.linearRampToValueAtTime(520,now+.7); osc.frequency.linearRampToValueAtTime(1180,now+1.05); osc.frequency.linearRampToValueAtTime(520,now+1.4); gain.gain.setValueAtTime(gainVal*.18,now); gain.gain.exponentialRampToValueAtTime(.001,now+1.45); osc.connect(gain).connect(ctx.destination); osc.start(now); osc.stop(now+1.48); }
       else if (type === "laser") { const osc=ctx.createOscillator(),gain=ctx.createGain(); osc.type="sawtooth"; osc.frequency.setValueAtTime(1400,now); osc.frequency.exponentialRampToValueAtTime(90,now+.28); gain.gain.setValueAtTime(gainVal*.3,now); gain.gain.exponentialRampToValueAtTime(.001,now+.3); osc.connect(gain).connect(ctx.destination); osc.start(now); osc.stop(now+.32); }
@@ -174,6 +253,125 @@
     const customColors=["#00e5ff","#00ff9d","#ff4fd8","#ffb800","#ff6b6b","#a29bfe"];
     document.getElementById("fxUpload").addEventListener("change",e=>{ const files=Array.from(e.target.files||[]),grid=document.getElementById("customFxGrid"); files.forEach((file,idx)=>{ const url=URL.createObjectURL(file),label=file.name.replace(/\.[^/.]+$/,'').slice(0,18),color=customColors[(grid.children.length+idx)%customColors.length]; createAudioPad(label,"🔊",url,color); }); e.target.value=""; });
     document.getElementById("fxVol").addEventListener("input",e=>{ fxVolume=Number(e.target.value); document.getElementById("fxVolVal").textContent=`${fxVolume}%`; });
+    function pickNextDeck() { return crossfaderValue < 50 ? "C" : "A"; }
+    async function searchFirstAndLoad(deckId, query) {
+      const key = getApiKey();
+      if (!key) {
+        document.getElementById(`q-${deckId}`).value = query;
+        return false;
+      }
+      const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=3&q=${encodeURIComponent(query)}&key=${encodeURIComponent(key)}`;
+      const response = await fetch(url);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error?.message || "Error al buscar en YouTube.");
+      if (!data.items?.length) return false;
+      const item = data.items[0];
+      loadVideoById(deckId, item.id.videoId, true);
+      return item.snippet.title;
+    }
+    function parseAgentJson(raw) {
+      const start = raw.indexOf("{"), end = raw.lastIndexOf("}");
+      if (start < 0 || end <= start) return null;
+      try { return JSON.parse(raw.slice(start, end + 1)); } catch (error) { return null; }
+    }
+    async function callBrain(userPrompt) {
+      const provider = getAiProvider(), targetDeck = pickNextDeck();
+      const systemPrompt = `Eres un DJ animador de fiesta carismático y corto de palabras. Responde ÚNICAMENTE con JSON válido: {"hablar":"frase corta animando la fiesta","busqueda":"terminos para buscar en youtube o vacio","fx":"airhorn|siren|laser|badumtss|drop|duck|ninguno","automix":true,"plato":"${targetDeck}"}`;
+      if (provider === "ollama") {
+        const response = await fetch("http://localhost:11434/api/chat", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ model: getOllamaModel(), stream: false, messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt }] })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "No se pudo conectar con Ollama.");
+        return parseAgentJson(data.message?.content || "");
+      }
+      if (provider === "gemini") {
+        const key = getGeminiKey();
+        if (!key) throw new Error("Agrega tu clave de Gemini en ⚙️ API.");
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+        const response = await fetch(url, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: `${systemPrompt}\n\nPedido: ${userPrompt}` }] }] })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error?.message || "Error al comunicarse con Gemini.");
+        return parseAgentJson(data.candidates?.[0]?.content?.parts?.[0]?.text || "");
+      }
+      const lower = userPrompt.toLowerCase();
+      let fx = "airhorn";
+      if (lower.includes("sirena")) fx = "siren";
+      else if (lower.includes("laser") || lower.includes("láser")) fx = "laser";
+      else if (lower.includes("pato")) fx = "duck";
+      else if (lower.includes("chiste") || lower.includes("tambo")) fx = "badumtss";
+      else if (lower.includes("drop") || lower.includes("bajo")) fx = "drop";
+      return { hablar: "¡Que no pare la fiesta! Ahí les va lo que pidieron, ¡arriba esas manos!", busqueda: userPrompt, fx, automix: true, plato: targetDeck };
+    }
+    async function askAgent(customPrompt) {
+      if (aiBusy) return;
+      const input = document.getElementById("aiPrompt");
+      const prompt = (customPrompt || input.value).trim();
+      if (!prompt) return;
+      if (!customPrompt) input.value = "";
+      aiBusy = true;
+      setAiStatus("Pensando...");
+      try {
+        const plan = await callBrain(prompt);
+        if (!plan || typeof plan !== "object") throw new Error("No se pudo interpretar la respuesta del Agente.");
+        const deckId = ["A", "B", "C", "D"].includes(plan.plato) ? plan.plato : pickNextDeck();
+        let loadedInfo = "";
+        if (plan.busqueda) {
+          setAiStatus(`Buscando en Plato ${deckId}...`);
+          const title = await searchFirstAndLoad(deckId, String(plan.busqueda));
+          loadedInfo = title
+            ? ` | 🎵 Plato ${deckId}: <b>${escapeHtml(title)}</b>`
+            : ` | 🔎 Búsqueda preparada en Plato ${deckId}`;
+        }
+        if (["airhorn", "siren", "laser", "badumtss", "drop", "duck"].includes(plan.fx)) playSynthFX(plan.fx);
+        if (plan.hablar) {
+          const speech = String(plan.hablar);
+          setAiStatus("Hablando...");
+          setAiLog(`🎙️ <b>DJ IA:</b> "${escapeHtml(speech)}"${loadedInfo}`);
+          await speakDJ(speech);
+        } else {
+          setAiLog(`🤖 Ejecutado.${loadedInfo}`);
+        }
+        if (plan.automix) startAutoMixTo(deckId);
+        setAiStatus("Listo");
+      } catch (error) {
+        setAiStatus("Error");
+        setAiLog(`⚠️ Error del Agente: ${escapeHtml(error.message || "Error desconocido")}. Revisa <b>⚙️ API</b>.`);
+      } finally {
+        aiBusy = false;
+      }
+    }
+    function toggleAiAuto() {
+      aiAutoMode = !aiAutoMode;
+      const button = document.getElementById("aiAutoBtn");
+      button.textContent = aiAutoMode ? "🤖 PILOTO: ON" : "🤖 PILOTO: OFF";
+      button.classList.toggle("on", aiAutoMode);
+      setAiStatus(aiAutoMode ? "Piloto activo" : "En espera");
+      setAiLog(aiAutoMode
+        ? "🤖 <b>Piloto Automático activado:</b> buscaré otra canción cuando falten 20 segundos."
+        : "⏸️ Piloto Automático desactivado.");
+    }
+    function startAutoMixTo(deckId) {
+      const config = DECK_CONFIG.find(deck => deck.id === deckId);
+      if (!config) return;
+      const target = config.side === "left" ? 0 : 100;
+      if (autoMixTimer) { clearInterval(autoMixTimer); autoMixTimer = null; }
+      if (crossfaderValue === target) return;
+      const step = target > crossfaderValue ? 1 : -1;
+      autoMixTimer = setInterval(() => {
+        const next = crossfaderValue + step;
+        cfEl.value = next;
+        updateCrossfaderUI(next);
+        if ((step > 0 && next >= target) || (step < 0 && next <= target)) {
+          clearInterval(autoMixTimer);
+          autoMixTimer = null;
+        }
+      }, 60);
+    }
     function buildUI() {
       const grid=document.getElementById("decksGrid");
       DECK_CONFIG.forEach(cfg=>{
@@ -191,6 +389,7 @@
         const seekEl=document.getElementById(`seek-${cfg.id}`); seekEl.addEventListener("input",()=>{state[cfg.id].seeking=true;}); seekEl.addEventListener("change",e=>{const p=state[cfg.id].player;if(p&&p.getDuration){const dur=p.getDuration()||0;p.seekTo((Number(e.target.value)/100)*dur,true);}state[cfg.id].seeking=false;});
         document.getElementById(`q-${cfg.id}`).addEventListener("keydown",e=>{if(e.key==="Enter")searchOrLoad(cfg.id);});
       });
+      document.getElementById("aiPrompt").addEventListener("keydown", e => { if (e.key === "Enter") askAgent(); });
     }
     function onYouTubeIframeAPIReady(){apiReady=true;}
     function extractVideoId(input){if(!input)return null;const clean=input.trim();if(/^[a-zA-Z0-9_-]{11}$/.test(clean))return clean;const patterns=[/[?&]v=([a-zA-Z0-9_-]{11})/,/youtu\.be\/([a-zA-Z0-9_-]{11})/,/\/embed\/([a-zA-Z0-9_-]{11})/,/\/shorts\/([a-zA-Z0-9_-]{11})/,/\/live\/([a-zA-Z0-9_-]{11})/];for(const re of patterns){const m=clean.match(re);if(m)return m[1];}return null;}
@@ -202,16 +401,16 @@
       try{const url=`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=5&q=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}`,resp=await fetch(url),data=await resp.json();if(!resp.ok)throw new Error(data.error?.message||"Error de búsqueda");if(!data.items||!data.items.length){box.innerHTML='<div style="font-size:.76rem;color:#ff7a85;padding:4px;">No se encontraron resultados.</div>';return;}box.innerHTML="";data.items.forEach(item=>{const vid=item.id.videoId,title=item.snippet.title,ch=item.snippet.channelTitle,thumb=(item.snippet.thumbnails.medium||item.snippet.thumbnails.default).url,btn=document.createElement("button");btn.className="result-item";btn.innerHTML=`<img src="${thumb}" alt="" /><div><div class="result-title"></div><div class="result-ch"></div></div>`;btn.querySelector(".result-title").textContent=title;btn.querySelector(".result-ch").textContent=ch;btn.addEventListener("click",()=>{box.classList.remove("open");loadVideoById(id,vid);});box.appendChild(btn);});}
       catch(err){box.innerHTML=`<div style="font-size:.76rem;color:#ff7a85;padding:4px;">Error al buscar: ${err.message}</div>`;}
     }
-    function loadVideoById(id,vid){if(!apiReady){alert("La API de YouTube aún carga. Reintenta en 2 segundos.");return;}const d=state[id];d.videoId=vid;d.cue=0;d.loopA=null;d.loopB=null;document.getElementById(`loopInfo-${id}`).textContent="";document.getElementById(`loop-${id}`).classList.remove("btn-active");if(d.player&&d.player.cueVideoById){d.player.cueVideoById(vid);applyVolumes();}else{d.player=new YT.Player(`yt-${id}`,{videoId:vid,playerVars:{playsinline:1,rel:0,modestbranding:1,controls:1},events:{onReady:()=>applyVolumes(),onStateChange:e=>onDeckStateChange(id,e.data)}});}}
+    function loadVideoById(id,vid,autoPlay=false){if(!apiReady){alert("La API de YouTube aún carga. Reintenta en 2 segundos.");return;}const d=state[id];d.videoId=vid;d.cue=0;d.loopA=null;d.loopB=null;document.getElementById(`loopInfo-${id}`).textContent="";document.getElementById(`loop-${id}`).classList.remove("btn-active");if(d.player&&d.player.cueVideoById){if(autoPlay&&d.player.loadVideoById)d.player.loadVideoById(vid);else d.player.cueVideoById(vid);applyVolumes();}else{d.player=new YT.Player(`yt-${id}`,{videoId:vid,playerVars:{playsinline:1,rel:0,modestbranding:1,controls:1},events:{onReady:()=>{applyVolumes();if(autoPlay)d.player.playVideo();},onStateChange:e=>onDeckStateChange(id,e.data)}});}}
     function onDeckStateChange(id,ytState){const playing=ytState===YT.PlayerState.PLAYING;state[id].playing=playing;document.getElementById(`dot-${id}`).classList.toggle("playing",playing);document.getElementById(`jog-${id}`).classList.toggle("spinning",playing);document.getElementById(`play-${id}`).textContent=playing?"❚❚ PAUSA":"▶ PLAY";if(playing)applyVolumes();}
     function togglePlay(id){const p=state[id].player;if(!p||!p.getPlayerState)return;if(p.getPlayerState()===YT.PlayerState.PLAYING)p.pauseVideo();else p.playVideo();}
     function setCueHere(id){const p=state[id].player;if(!p||!p.getCurrentTime)return;state[id].cue=p.getCurrentTime()||0;document.getElementById(`loopInfo-${id}`).textContent=`CUE ${fmtTime(state[id].cue)}`;}
     function triggerCue(id){const p=state[id].player;if(!p||!p.seekTo)return;p.seekTo(state[id].cue||0,true);p.playVideo();}
     function toggleLoop(id){const d=state[id],p=d.player;if(!p||!p.getCurrentTime)return;const btn=document.getElementById(`loop-${id}`),t=p.getCurrentTime()||0;if(d.loopA===null){d.loopA=t;btn.classList.add("btn-active");document.getElementById(`loopInfo-${id}`).textContent=`A: ${fmtTime(d.loopA)} → B?`;}else if(d.loopB===null){if(t>d.loopA+.3){d.loopB=t;document.getElementById(`loopInfo-${id}`).textContent=`LOOP ${fmtTime(d.loopA)}-${fmtTime(d.loopB)}`;}else clearLoop(id);}else clearLoop(id);}
     function clearLoop(id){state[id].loopA=null;state[id].loopB=null;document.getElementById(`loop-${id}`).classList.remove("btn-active");document.getElementById(`loopInfo-${id}`).textContent="";}
-    function applyVolumes(){const cf=crossfaderValue/100,leftGain=Math.min(1,(1-cf)*2),rightGain=Math.min(1,cf*2),master=masterVolume/100,duckFactor=micActive?duckLevel/100:1;DECK_CONFIG.forEach(cfg=>{const d=state[cfg.id];if(!d.player||!d.player.setVolume)return;const sideGain=cfg.side==="left"?leftGain:rightGain;d.player.setVolume(Math.round(d.vol*sideGain*master*duckFactor));});}
+    function applyVolumes(){const cf=crossfaderValue/100,leftGain=Math.min(1,(1-cf)*2),rightGain=Math.min(1,cf*2),master=masterVolume/100,duckFactor=(micActive||aiSpeaking)?duckLevel/100:1;DECK_CONFIG.forEach(cfg=>{const d=state[cfg.id];if(!d.player||!d.player.setVolume)return;const sideGain=cfg.side==="left"?leftGain:rightGain;d.player.setVolume(Math.round(d.vol*sideGain*master*duckFactor));});}
     function fmtTime(sec){if(!isFinite(sec)||sec<0)return"0:00";const m=Math.floor(sec/60),s=Math.floor(sec%60);return`${m}:${s<10?"0":""}${s}`;}
-    setInterval(()=>{DECK_CONFIG.forEach(cfg=>{const d=state[cfg.id],p=d.player;if(!p||!p.getCurrentTime||!p.getDuration)return;const dur=p.getDuration()||0,cur=p.getCurrentTime()||0;if(dur>0&&!d.seeking)document.getElementById(`seek-${cfg.id}`).value=(cur/dur)*100;document.getElementById(`cur-${cfg.id}`).textContent=fmtTime(cur);document.getElementById(`dur-${cfg.id}`).textContent=fmtTime(dur);if(d.loopA!==null&&d.loopB!==null&&cur>=d.loopB)p.seekTo(d.loopA,true);});},250);
+    setInterval(()=>{DECK_CONFIG.forEach(cfg=>{const d=state[cfg.id],p=d.player;if(!p||!p.getCurrentTime||!p.getDuration)return;const dur=p.getDuration()||0,cur=p.getCurrentTime()||0;if(dur>0&&!d.seeking)document.getElementById(`seek-${cfg.id}`).value=(cur/dur)*100;document.getElementById(`cur-${cfg.id}`).textContent=fmtTime(cur);document.getElementById(`dur-${cfg.id}`).textContent=fmtTime(dur);if(d.loopA!==null&&d.loopB!==null&&cur>=d.loopB)p.seekTo(d.loopA,true);if(aiAutoMode&&d.playing&&dur>35&&dur-cur<=20&&lastAutoDeckTrigger!==`${cfg.id}:${d.videoId}`){lastAutoDeckTrigger=`${cfg.id}:${d.videoId}`;askAgent("La canción actual está por terminar. Sugiere e inicia el siguiente tema alegre para la fiesta con una frase corta.");}});},250);
     document.getElementById("masterVol").addEventListener("input",e=>{masterVolume=Number(e.target.value);document.getElementById("masterVal").textContent=`${masterVolume}%`;applyVolumes();});
     const cfEl=document.getElementById("crossfader");function updateCrossfaderUI(val){crossfaderValue=val;const leftPct=Math.round(100-val),rightPct=Math.round(val);document.getElementById("cfReadout").textContent=val===50?"CENTRO (50 / 50)":`IZQ ${leftPct}% / DER ${rightPct}%`;applyVolumes();}
     cfEl.addEventListener("input",e=>{if(autoMixTimer){clearInterval(autoMixTimer);autoMixTimer=null;}updateCrossfaderUI(Number(e.target.value));});
