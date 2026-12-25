@@ -6,173 +6,896 @@
   <title>DJ Deck 4 — Agente IA + YouTube + FX + MIC</title>
   <style>
     :root {
-      --bg: #0a0b10; --panel: #13151f; --panel-light: #1c2030; --border: #2a2f45; --text: #e8ecf8; --muted: #8b93b5;
-      --deck-a: #00e5ff; --deck-b: #00ff9d; --deck-c: #ff4fd8; --deck-d: #ffb800; --danger: #ff4757; --ai: #a29bfe;
+      --bg: #0a0b10;
+      --panel: #13151f;
+      --panel-light: #1c2030;
+      --border: #2a2f45;
+      --text: #e8ecf8;
+      --muted: #8b93b5;
+      --deck-a: #00e5ff;
+      --deck-b: #00ff9d;
+      --deck-c: #ff4fd8;
+      --deck-d: #ffb800;
+      --danger: #ff4757;
+      --ai: #a29bfe;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: radial-gradient(circle at top, #181c2e 0%, var(--bg) 60%); color: var(--text); min-height: 100vh; padding: 12px 12px 130px; }
-    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: rgba(19,21,31,.92); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 12px; }
-    .brand,.header-actions,.master-bar,.mic-control,.deck-header,.deck-title,.search-row,.cf-slider-row { display: flex; align-items: center; gap: 8px; }
-    .brand { font-weight: 800; letter-spacing: .8px; font-size: 1.05rem; }
-    .badge { font-size: .68rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(0,229,255,.15); color: var(--deck-a); border: 1px solid rgba(0,229,255,.35); }
-    .header-actions { flex-wrap: wrap; } .master-bar { font-size: .78rem; color: var(--muted); }
-    .btn-mic { background: rgba(255,71,87,.14); color: #ff7a85; border: 1px solid rgba(255,71,87,.45); }
-    .btn-mic.live { background: var(--danger); color: white; border-color: white; box-shadow: 0 0 14px rgba(255,71,87,.8); animation: pulseMic 1.2s infinite; }
-    @keyframes pulseMic { 0%,100% { box-shadow: 0 0 10px rgba(255,71,87,.6); } 50% { box-shadow: 0 0 22px rgba(255,71,87,1); } }
-    .mic-bar { display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; background: rgba(255,71,87,.1); border: 1px solid rgba(255,71,87,.45); border-radius: 12px; margin-bottom: 12px; font-size: .78rem; }
-    .mic-bar.open { display: flex; } .decks-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
-    .ai-panel { background: linear-gradient(145deg,rgba(28,25,48,.96),rgba(19,21,31,.96)); border: 1px solid rgba(162,155,254,.45); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 22px rgba(0,0,0,.35); }
-    .ai-header,.ai-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .ai-header { justify-content: space-between; }
-    .ai-title { font-weight: 800; font-size: .95rem; color: var(--ai); display: flex; align-items: center; gap: 8px; }
-    .ai-status { font-size: .75rem; color: var(--muted); background: rgba(0,0,0,.3); padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border); }
-    .ai-controls input[type=text] { flex: 1; min-width: 190px; background: #0c0e16; border: 1px solid var(--border); color: var(--text); padding: 9px 11px; border-radius: 8px; font-size: .82rem; outline: none; }
-    .ai-controls input[type=text]:focus { border-color: var(--ai); }
-    .ai-auto-btn.on { background: var(--deck-b); color: #090b10; border-color: var(--deck-b); box-shadow: 0 0 12px rgba(0,255,157,.5); }
-    .ai-log { font-size: .78rem; color: #d6dbef; background: #0b0d14; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; line-height: 1.4; min-height: 36px; }
-    @media (max-width:900px) { .decks-grid { grid-template-columns: 1fr; } }
-    .deck { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 25px rgba(0,0,0,.35); position: relative; overflow: hidden; }
-    .deck::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent,var(--deck-a)); }
-    .deck-header { justify-content: space-between; } .deck-title { font-weight: 800; font-size: .95rem; color: var(--accent); }
-    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #444b68; transition: .2s; }
-    .status-dot.playing { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-    .group-tag { font-size: .68rem; color: var(--muted); background: var(--panel-light); padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border); }
-    .search-row input { flex: 1; min-width: 0; background: #0c0e16; border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 8px; font-size: .82rem; outline: none; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #181c2e 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 12px;
+      padding-bottom: 130px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(19, 21, 31, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      font-size: 1.05rem;
+    }
+
+    .badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(162, 155, 254, 0.16);
+      color: var(--ai);
+      border: 1px solid rgba(162, 155, 254, 0.4);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .master-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .btn-mic {
+      background: rgba(255, 71, 87, 0.14);
+      color: #ff7a85;
+      border: 1px solid rgba(255, 71, 87, 0.45);
+    }
+
+    .btn-mic.live {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 0 14px rgba(255, 71, 87, 0.8);
+      animation: pulseMic 1.2s infinite;
+    }
+
+    @keyframes pulseMic {
+      0%, 100% { box-shadow: 0 0 10px rgba(255, 71, 87, 0.6); }
+      50% { box-shadow: 0 0 22px rgba(255, 71, 87, 1); }
+    }
+
+    .mic-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: rgba(255, 71, 87, 0.1);
+      border: 1px solid rgba(255, 71, 87, 0.45);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+    }
+
+    .mic-bar.open { display: flex; }
+
+    .mic-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* === PANEL DEL AGENTE DJ IA === */
+    .ai-panel {
+      background: linear-gradient(145deg, rgba(28, 25, 48, 0.96), rgba(19, 21, 31, 0.96));
+      border: 1px solid rgba(162, 155, 254, 0.45);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    }
+
+    .ai-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ai-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--ai);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ai-status {
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.3);
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .ai-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .ai-controls input[type="text"] {
+      flex: 1;
+      min-width: 190px;
+      background: #0c0e16;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    .ai-controls input[type="text"]:focus {
+      border-color: var(--ai);
+    }
+
+    .ai-auto-btn.on {
+      background: var(--deck-b);
+      color: #090b10;
+      border-color: var(--deck-b);
+      box-shadow: 0 0 12px rgba(0, 255, 157, 0.5);
+    }
+
+    .ai-log {
+      font-size: 0.78rem;
+      color: #d6dbef;
+      background: #0b0d14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      line-height: 1.4;
+      min-height: 36px;
+    }
+
+    .decks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .decks-grid { grid-template-columns: 1fr; }
+    }
+
+    .deck {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .deck::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent, var(--deck-a));
+    }
+
+    .deck-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .deck-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--accent);
+    }
+
+    .status-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: #444b68;
+      transition: 0.2s;
+    }
+
+    .status-dot.playing {
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .group-tag {
+      font-size: 0.68rem;
+      color: var(--muted);
+      background: var(--panel-light);
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .search-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .search-row input {
+      flex: 1;
+      min-width: 0;
+      background: #0c0e16;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      outline: none;
+    }
+
     .search-row input:focus { border-color: var(--accent); }
-    .results-box { display: none; flex-direction: column; gap: 6px; background: #0b0d14; border: 1px solid var(--border); border-radius: 10px; padding: 8px; max-height: 210px; overflow-y: auto; }
+
+    .results-box {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      background: #0b0d14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
     .results-box.open { display: flex; }
-    .result-item { display: grid; grid-template-columns: 72px 1fr; gap: 8px; align-items: center; padding: 5px; border-radius: 8px; background: var(--panel-light); cursor: pointer; border: 1px solid transparent; text-align: left; color: var(--text); }
-    .result-item:hover,.result-item:active { border-color: var(--accent); } .result-item img { width: 72px; height: 40px; object-fit: cover; border-radius: 5px; }
-    .result-title { font-size: .76rem; font-weight: 700; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .result-ch { font-size: .68rem; color: var(--muted); margin-top: 2px; }
-    .btn { background: var(--panel-light); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; font-size: .76rem; font-weight: 700; cursor: pointer; transition: .15s; display: inline-flex; align-items: center; justify-content: center; gap: 4px; user-select: none; }
-    .btn:active { transform: scale(.95); } .btn-primary { background: var(--accent); color: #090b10; border-color: var(--accent); } .btn-active { background: rgba(255,255,255,.15); border-color: var(--accent); color: var(--accent); }
-    .media-row { display: grid; grid-template-columns: 1fr 104px; gap: 10px; align-items: center; } @media (max-width:480px) { .media-row { grid-template-columns: 1fr 82px; } }
-    .player-wrap { position: relative; width: 100%; aspect-ratio: 16/9; background: #07080d; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
-    .player-wrap iframe,.player-wrap>div { width: 100%; height: 100%; }
-    .jog-wheel { width: 100px; height: 100px; margin: 0 auto; border-radius: 50%; background: radial-gradient(circle at center,#0e1018 0 18%,var(--accent) 18.5% 20%,#151926 20.5% 100%),repeating-radial-gradient(circle at center,transparent 0 4px,rgba(255,255,255,.04) 4px 5px); border: 4px solid #262b42; box-shadow: inset 0 0 18px rgba(0,0,0,.8); position: relative; display: flex; align-items: center; justify-content: center; }
-    @media (max-width:480px) { .jog-wheel { width: 80px; height: 80px; } }
-    .jog-marker { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 5px; height: 15px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-    .jog-label { font-size: .72rem; font-weight: 800; color: var(--text); background: rgba(10,11,16,.85); padding: 2px 5px; border-radius: 4px; }
-    .jog-wheel.spinning { animation: spin 2.2s linear infinite; } @keyframes spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
-    .progress-row { display: flex; flex-direction: column; gap: 4px; } .time-row { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-    input[type=range] { appearance: none; width: 100%; height: 7px; background: #23273b; border-radius: 999px; outline: none; }
-    input[type=range]::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent,var(--deck-a)); cursor: pointer; border: 2px solid #0a0b10; }
-    .controls-row { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 6px; }
-    .mixer-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; background: #0d0f18; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); }
-    .fader-box { display: flex; flex-direction: column; gap: 4px; font-size: .72rem; color: var(--muted); }
-    .tempo-select { background: var(--panel-light); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: .76rem; font-weight: 700; }
-    .fx-panel { margin-top: 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
-    .fx-header,.custom-fx-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-    .fx-title { font-weight: 800; font-size: .95rem; color: #ffcf40; } .fx-vol { display: flex; align-items: center; gap: 8px; font-size: .76rem; color: var(--muted); }
-    .fx-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(115px,1fr)); gap: 8px; }
-    .fx-pad { background: linear-gradient(145deg,#1b1f31,#131624); border: 1px solid var(--border); border-bottom: 3px solid var(--pad-color,#ffcf40); color: var(--text); border-radius: 12px; padding: 10px 8px; font-size: .78rem; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
-    .fx-pad:active,.fx-pad.hit { transform: scale(.94); box-shadow: 0 0 14px var(--pad-color,#ffcf40); border-color: var(--pad-color,#ffcf40); }
-    .fx-emoji { font-size: 1.3rem; } .custom-fx-section { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
-    .custom-fx-header { margin-bottom: 10px; font-size: .78rem; color: var(--muted); }
-    .upload-label { background: rgba(0,229,255,.14); color: var(--deck-a); border: 1px solid rgba(0,229,255,.4); border-radius: 8px; padding: 6px 10px; font-size: .76rem; font-weight: 700; cursor: pointer; }
-    .crossfader-dock { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(12,14,22,.96); backdrop-filter: blur(10px); border-top: 1px solid var(--border); padding: 10px 14px; z-index: 50; }
-    .crossfader-inner { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
-    .cf-labels { display: flex; align-items: center; justify-content: space-between; font-size: .78rem; font-weight: 800; }
-    .cf-slider-row { gap: 10px; } #crossfader { --accent: #fff; height: 10px; background: linear-gradient(90deg,var(--deck-a) 0%,#3a4060 50%,var(--deck-c) 100%); }
-    #crossfader::-webkit-slider-thumb { width: 28px; height: 28px; border-radius: 8px; background: #fff; border: 2px solid #090b10; }
-    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(5,6,12,.8); backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
-    .modal-backdrop.open { display: flex; } .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; max-width: 560px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-    .modal h2 { font-size: 1.05rem; color: var(--deck-a); } .modal p,.modal li { font-size: .84rem; line-height: 1.45; color: var(--text); }
-    .modal ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }     .modal input[type=text],.modal select { width: 100%; background: #0c0e16; border: 1px solid var(--border); color: var(--text); padding: 9px 10px; border-radius: 8px; font-size: .82rem; }
+
+    .result-item {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 8px;
+      align-items: center;
+      padding: 5px;
+      border-radius: 8px;
+      background: var(--panel-light);
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-align: left;
+      color: var(--text);
+    }
+
+    .result-item:hover, .result-item:active { border-color: var(--accent); }
+
+    .result-item img {
+      width: 72px; height: 40px;
+      object-fit: cover;
+      border-radius: 5px;
+    }
+
+    .result-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1.2;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .result-ch { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+
+    .btn {
+      background: var(--panel-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      user-select: none;
+    }
+
+    .btn:active { transform: scale(0.95); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #090b10;
+      border-color: var(--accent);
+    }
+
+    .btn-active {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .media-row {
+      display: grid;
+      grid-template-columns: 1fr 104px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 480px) {
+      .media-row { grid-template-columns: 1fr 82px; }
+    }
+
+    .player-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #07080d;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .player-wrap iframe, .player-wrap > div { width: 100%; height: 100%; }
+
+    .jog-wheel {
+      width: 100px; height: 100px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, #0e1018 0 18%, var(--accent) 18.5% 20%, #151926 20.5% 100%),
+        repeating-radial-gradient(circle at center, transparent 0 4px, rgba(255,255,255,0.04) 4px 5px);
+      border: 4px solid #262b42;
+      box-shadow: inset 0 0 18px rgba(0,0,0,0.8);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 480px) {
+      .jog-wheel { width: 80px; height: 80px; }
+    }
+
+    .jog-marker {
+      position: absolute;
+      top: 6px; left: 50%;
+      transform: translateX(-50%);
+      width: 5px; height: 15px;
+      border-radius: 3px;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .jog-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text);
+      background: rgba(10,11,16,0.85);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .jog-wheel.spinning { animation: spin 2.2s linear infinite; }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .progress-row { display: flex; flex-direction: column; gap: 4px; }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      background: #23273b;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--accent, var(--deck-a));
+      cursor: pointer;
+      border: 2px solid #0a0b10;
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .mixer-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      background: #0d0f18;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .fader-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .tempo-select {
+      background: var(--panel-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .fx-panel {
+      margin-top: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .fx-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .fx-title { font-weight: 800; font-size: 0.95rem; color: #ffcf40; }
+
+    .fx-vol {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .fx-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 8px;
+    }
+
+    .fx-pad {
+      background: linear-gradient(145deg, #1b1f31, #131624);
+      border: 1px solid var(--border);
+      border-bottom: 3px solid var(--pad-color, #ffcf40);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .fx-pad:active, .fx-pad.hit {
+      transform: scale(0.94);
+      box-shadow: 0 0 14px var(--pad-color, #ffcf40);
+      border-color: var(--pad-color, #ffcf40);
+    }
+
+    .fx-emoji { font-size: 1.3rem; }
+
+    .custom-fx-section {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .custom-fx-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .upload-label {
+      background: rgba(0, 229, 255, 0.14);
+      color: var(--deck-a);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .crossfader-dock {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(12, 14, 22, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      z-index: 50;
+    }
+
+    .crossfader-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cf-labels {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .cf-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #crossfader {
+      --accent: #ffffff;
+      height: 10px;
+      background: linear-gradient(90deg, var(--deck-a) 0%, #3a4060 50%, var(--deck-c) 100%);
+    }
+
+    #crossfader::-webkit-slider-thumb {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 2px solid #090b10;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 12, 0.8);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal h2 { font-size: 1.05rem; color: var(--deck-a); }
+    .modal label { font-size: 0.78rem; color: var(--muted); font-weight: 700; display: block; margin-bottom: 4px; }
+    .modal p, .modal li { font-size: 0.84rem; line-height: 1.45; color: var(--text); }
+    .modal ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+    .modal input[type="text"], .modal select {
+      width: 100%;
+      background: #0c0e16;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+    }
   </style>
 </head>
 <body>
+
   <header>
-    <div class="brand"><span>🎧 DJ DECK 4</span><span class="badge">AGENTE IA · BRAVE</span></div>
+    <div class="brand">
+      <span>🎧 DJ DECK 4</span>
+      <span class="badge">AGENTE IA · BRAVE</span>
+    </div>
     <div class="header-actions">
       <button class="btn btn-mic" id="micToggleBtn" onclick="toggleMic()">🎙️ MIC OFF</button>
       <button class="btn" onclick="openModal('apiModal')">⚙️ API</button>
       <button class="btn" onclick="openModal('helpModal')" style="color:var(--deck-b); border-color:rgba(0,255,157,0.4);">❓ AYUDA</button>
-      <div class="master-bar"><span>MASTER</span><input type="range" id="masterVol" min="0" max="100" value="90" style="width:90px; --accent:#ffffff;" /><span id="masterVal">90%</span></div>
+      <div class="master-bar">
+        <span>MASTER</span>
+        <input type="range" id="masterVol" min="0" max="100" value="90" style="width:90px; --accent:#ffffff;" />
+        <span id="masterVal">90%</span>
+      </div>
     </div>
   </header>
+
+  <!-- Panel desplegable del Micrófono (Talkover) -->
   <div class="mic-bar" id="micBar">
     <div style="font-weight:800; color:#ff7a85;">🔴 EN VIVO — MICRÓFONO ACTIVO</div>
-    <div class="mic-control"><span>VOL MIC</span><input type="range" id="micGain" min="0" max="200" value="120" style="width:90px; --accent:#ff4757;" /><span id="micGainVal">120%</span></div>
-    <div class="mic-control"><span>BAJAR MÚSICA A</span><input type="range" id="duckLevel" min="0" max="100" value="25" style="width:90px; --accent:#ffb800;" /><span id="duckLevelVal">25%</span></div>
+    <div class="mic-control">
+      <span>VOL MIC</span>
+      <input type="range" id="micGain" min="0" max="200" value="120" style="width:90px; --accent:#ff4757;" />
+      <span id="micGainVal">120%</span>
+    </div>
+    <div class="mic-control">
+      <span>BAJAR MÚSICA A</span>
+      <input type="range" id="duckLevel" min="0" max="100" value="25" style="width:90px; --accent:#ffb800;" />
+      <span id="duckLevelVal">25%</span>
+    </div>
   </div>
+
+  <!-- PANEL DEL AGENTE DJ IA -->
   <section class="ai-panel">
     <div class="ai-header">
-      <div class="ai-title">🤖 AGENTE DJ IA <span style="font-size:.72rem;color:var(--muted);font-weight:600;">(Voz + Mezcla + FX)</span></div>
+      <div class="ai-title">🤖 AGENTE DJ IA <span style="font-size:0.72rem; color:var(--muted); font-weight:600;">(Voz + Mezcla + FX)</span></div>
       <span class="ai-status" id="aiStatus">En espera</span>
     </div>
     <div class="ai-controls">
       <input type="text" id="aiPrompt" placeholder="Pídele algo: 'Pon vallenato fiesta y tira corneta'..." />
       <button class="btn btn-primary" style="--accent:var(--ai);" onclick="askAgent()">▶ EJECUTAR</button>
       <button class="btn ai-auto-btn" id="aiAutoBtn" onclick="toggleAiAuto()">🤖 PILOTO: OFF</button>
+      <label class="btn" style="cursor:pointer;" title="Cargar archivo playlist.json">
+        📂 JSON
+        <input type="file" id="playlistUpload" accept=".json" style="display:none;" />
+      </label>
     </div>
-    <div class="ai-log" id="aiLog">💬 Listo para mezclar. Escribe una orden arriba o activa <b>PILOTO</b> para que yo anime y cambie de tema solo.</div>
+    <div class="ai-log" id="aiLog">
+      💬 Listo para mezclar. Escribe una orden, carga un <b>playlist.json</b> o activa <b>PILOTO</b> para que anime y cambie de tema solo.
+    </div>
   </section>
+
   <main class="decks-grid" id="decksGrid"></main>
+
   <section class="fx-panel">
-    <div class="fx-header"><div class="fx-title">🎛️ BOTONERA FX & SONIDOS VIRALES</div><div class="fx-vol"><span>VOL FX</span><input type="range" id="fxVol" min="0" max="100" value="85" style="width:90px; --accent:#ffcf40;" /><span id="fxVolVal">85%</span></div></div>
-    <div class="fx-grid">
-      <button class="fx-pad" id="fx-airhorn" style="--pad-color:#ff4757;" onclick="playSynthFX('airhorn', this)"><span class="fx-emoji">📯</span><span>Corneta DJ</span></button>
-      <button class="fx-pad" id="fx-siren" style="--pad-color:#00e5ff;" onclick="playSynthFX('siren', this)"><span class="fx-emoji">🚨</span><span>Sirena</span></button>
-      <button class="fx-pad" id="fx-laser" style="--pad-color:#00ff9d;" onclick="playSynthFX('laser', this)"><span class="fx-emoji">⚡</span><span>Láser</span></button>
-      <button class="fx-pad" id="fx-badumtss" style="--pad-color:#ffb800;" onclick="playSynthFX('badumtss', this)"><span class="fx-emoji">🥁</span><span>Ba-Dum-Tss</span></button>
-      <button class="fx-pad" id="fx-drop" style="--pad-color:#ff4fd8;" onclick="playSynthFX('drop', this)"><span class="fx-emoji">💣</span><span>Bass Drop</span></button>
-      <button class="fx-pad" id="fx-duck" style="--pad-color:#a29bfe;" onclick="playSynthFX('duck', this)"><span class="fx-emoji">🦆</span><span>Pato</span></button>
+    <div class="fx-header">
+      <div class="fx-title">🎛️ BOTONERA FX & SONIDOS VIRALES</div>
+      <div class="fx-vol">
+        <span>VOL FX</span>
+        <input type="range" id="fxVol" min="0" max="100" value="85" style="width:90px; --accent:#ffcf40;" />
+        <span id="fxVolVal">85%</span>
+      </div>
     </div>
+
+    <div class="fx-grid">
+      <button class="fx-pad" id="fx-airhorn" style="--pad-color:#ff4757;" onclick="playSynthFX('airhorn', this)">
+        <span class="fx-emoji">📯</span><span>Corneta DJ</span>
+      </button>
+      <button class="fx-pad" id="fx-siren" style="--pad-color:#00e5ff;" onclick="playSynthFX('siren', this)">
+        <span class="fx-emoji">🚨</span><span>Sirena</span>
+      </button>
+      <button class="fx-pad" id="fx-laser" style="--pad-color:#00ff9d;" onclick="playSynthFX('laser', this)">
+        <span class="fx-emoji">⚡</span><span>Láser</span>
+      </button>
+      <button class="fx-pad" id="fx-badumtss" style="--pad-color:#ffb800;" onclick="playSynthFX('badumtss', this)">
+        <span class="fx-emoji">🥁</span><span>Ba-Dum-Tss</span>
+      </button>
+      <button class="fx-pad" id="fx-drop" style="--pad-color:#ff4fd8;" onclick="playSynthFX('drop', this)">
+        <span class="fx-emoji">💣</span><span>Bass Drop</span>
+      </button>
+      <button class="fx-pad" id="fx-duck" style="--pad-color:#a29bfe;" onclick="playSynthFX('duck', this)">
+        <span class="fx-emoji">🦆</span><span>Pato</span>
+      </button>
+    </div>
+
     <div class="custom-fx-section">
-      <div class="custom-fx-header"><span>🔊 <b>Audios virales (carpeta <code>sonidos/</code>):</b> fijos en tu GitHub Pages + extras</span><label class="upload-label">➕ Agregar audio(s)<input type="file" id="fxUpload" accept="audio/*" multiple style="display:none;" /></label></div>
+      <div class="custom-fx-header">
+        <span>🔊 <b>Audios virales (carpeta <code>sonidos/</code>):</b> fijos en tu GitHub Pages + extras</span>
+        <label class="upload-label">
+          ➕ Agregar audio(s)
+          <input type="file" id="fxUpload" accept="audio/*" multiple style="display:none;" />
+        </label>
+      </div>
       <div class="fx-grid" id="customFxGrid"></div>
     </div>
   </section>
-  <div class="crossfader-dock"><div class="crossfader-inner">
-    <div class="cf-labels"><span style="color:var(--deck-a);">◀ IZQ (A + B)</span><span id="cfReadout" style="color:var(--muted);">CENTRO (50 / 50)</span><span style="color:var(--deck-c);">DER (C + D) ▶</span></div>
-    <div class="cf-slider-row"><button class="btn" id="autoMixBtn">AUTO MIX</button><input type="range" id="crossfader" min="0" max="100" value="50" /><button class="btn" id="stopAllBtn" style="color:#ff7a85;">STOP</button></div>
-  </div></div>
-  <div class="modal-backdrop" id="apiModal"><div class="modal">
-    <h2>⚙️ Configuración (YouTube + Agente DJ IA)</h2>
-    <div><label>YouTube Data API v3 Key (para buscar dentro de cada plato)</label><input type="text" id="apiKeyInput" placeholder="AIzaSy..." /></div>
-    <div><label>Cerebro del Agente DJ IA</label><select id="aiProviderSelect" onchange="toggleProviderFields()"><option value="local">Solo local (sin clave ni servidor)</option><option value="ollama">Ollama Local (http://localhost:11434)</option><option value="gemini">Gemini API (Google AI Studio)</option></select></div>
-    <div id="ollamaFields" style="display:none;"><label>Modelo de Ollama</label><input type="text" id="ollamaModelInput" placeholder="gemma4 o llama3.2" value="gemma4" /></div>
-    <div id="geminiFields" style="display:none;"><label>Gemini API Key (Google AI Studio)</label><input type="text" id="geminiKeyInput" placeholder="AIzaSy..." /></div>
-    <div style="display:flex; gap:8px; justify-content:flex-end;"><button class="btn" onclick="clearApiKeys()">Borrar todo</button><button class="btn" onclick="closeModal('apiModal')">Cerrar</button><button class="btn btn-primary" style="--accent:#00e5ff;" onclick="saveSettings()">Guardar</button></div>
-  </div></div>
-  <div class="modal-backdrop" id="helpModal"><div class="modal">
-    <h2>🎈 Guía Súper Fácil (¿Qué hace cada botón?)</h2><ul>
-      <li><b>🤖 AGENTE DJ IA:</b> Pídele música, ambiente o efectos; activa PILOTO para que prepare el siguiente tema cuando falten 20 segundos.</li>
-      <li><b>🎙️ MIC:</b> Tócalo para hablar; al encenderlo, la música baja automáticamente.</li><li><b>Buscador del plato:</b> Escribe una canción o pega un link y dale <b>BUSCAR</b>. Con una clave API aparecerán resultados aquí.</li>
-      <li><b>▶ PLAY / ❚❚ PAUSA:</b> Arranca o detiene la música de ese plato.</li><li><b>SET CUE y CUE:</b> Guarda una posición y vuelve a ella.</li>
-      <li><b>LOOP y CLR:</b> Marca inicio y fin para repetir un fragmento; CLR quita la repetición.</li><li><b>VOLUMEN:</b> Ajusta cada plato. <b>Velocidad:</b> Cambia la velocidad de reproducción.</li>
-      <li><b>MASTER:</b> Volumen general. <b>Crossfader:</b> A la izquierda suenan A y B; a la derecha C y D.</li><li><b>AUTO MIX:</b> Mueve el crossfader automáticamente. <b>STOP:</b> Pausa todos los platos.</li>
-      <li><b>Botonera FX:</b> Efectos sintetizados y audios de <code>sonidos/</code>.</li>
-    </ul><div style="display:flex; justify-content:flex-end;"><button class="btn btn-primary" style="--accent:#00ff9d;" onclick="closeModal('helpModal')">¡Entendido!</button></div>
-  </div></div>
+
+  <div class="crossfader-dock">
+    <div class="crossfader-inner">
+      <div class="cf-labels">
+        <span style="color:var(--deck-a);">◀ IZQ (A + B)</span>
+        <span id="cfReadout" style="color:var(--muted);">CENTRO (50 / 50)</span>
+        <span style="color:var(--deck-c);">DER (C + D) ▶</span>
+      </div>
+      <div class="cf-slider-row">
+        <button class="btn" id="autoMixBtn">AUTO MIX</button>
+        <input type="range" id="crossfader" min="0" max="100" value="50" />
+        <button class="btn" id="stopAllBtn" style="color:#ff7a85;">STOP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL API / AGENTE IA -->
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal">
+      <h2>⚙️ Configuración (YouTube + Agente DJ IA)</h2>
+      <div>
+        <label>YouTube Data API v3 Key (opcional si usas playlist.json)</label>
+        <input type="text" id="apiKeyInput" placeholder="AIzaSy..." />
+      </div>
+      <div>
+        <label>Cerebro del Agente DJ IA</label>
+        <select id="aiProviderSelect" onchange="toggleProviderFields()">
+          <option value="local">Solo local (sin clave ni servidor)</option>
+          <option value="ollama">Ollama Local (http://localhost:11434)</option>
+          <option value="gemini">Gemini API (funciona en PC y móvil)</option>
+        </select>
+      </div>
+      <div id="ollamaFields" style="display:none;">
+        <label>Modelo de Ollama</label>
+        <input type="text" id="ollamaModelInput" placeholder="gemma4 o llama3.2" value="gemma4" />
+      </div>
+      <div id="geminiFields" style="display:none;">
+        <label>Gemini API Key (Google AI Studio)</label>
+        <input type="text" id="geminiKeyInput" placeholder="AIzaSy..." />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn" onclick="clearApiKeys()">Borrar todo</button>
+        <button class="btn" onclick="closeModal('apiModal')">Cerrar</button>
+        <button class="btn btn-primary" style="--accent:#00e5ff;" onclick="saveSettings()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AYUDA -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal">
+      <h2>🎈 Guía Súper Fácil (¿Qué hace cada botón?)</h2>
+      <ul>
+        <li><b>📂 JSON:</b> Sube tu archivo <code>playlist.json</code> con 40–50 canciones (si ya lo subiste a GitHub Pages, se carga solo al abrir).</li>
+        <li><b>🤖 AGENTE DJ IA:</b> Escríbele qué música quieres o activa <b>PILOTO</b> para que cuando falten 20 segundos él solo tome la siguiente canción del JSON, anime con voz y mezcle.</li>
+        <li><b>🎙️ MIC (Micrófono):</b> Tócalo para hablar en vivo. Al encenderlo, la música baja solita para que te escuchen bien.</li>
+        <li><b>Buscador del plato:</b> Escribe el nombre de la canción (o pega un link) y dale <b>BUSCAR</b>.</li>
+        <li><b>▶ PLAY / ❚❚ PAUSA:</b> Arranca o detiene ese plato.</li>
+        <li><b>SET CUE / CUE:</b> Marca un punto exacto de la canción y salta a él de un toque.</li>
+        <li><b>LOOP / CLR:</b> Repite una parte de la canción sin parar. <b>CLR</b> quita la repetición.</li>
+        <li><b>Barrita de abajo (Crossfader):</b> Izquierda = <b>A + B</b>. Derecha = <b>C + D</b>. <b>AUTO MIX</b> la mueve suave en 6 segundos.</li>
+      </ul>
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="btn btn-primary" style="--accent:#00ff9d;" onclick="closeModal('helpModal')">¡Entendido!</button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
+    // === EDITA AQUÍ TUS SONIDOS DE LA CARPETA sonidos/ EN GITHUB ===
     const REPOS_SOUNDS = [
-      { label: "Cabra", emoji: "🐐", file: "sonidos/cabra.mp3", color: "#00e5ff" },
-      { label: "Gallo", emoji: "🐓", file: "sonidos/gallo.mp3", color: "#ffb800" },
+      { label: "Cabra",      emoji: "🐐", file: "sonidos/cabra.mp3",      color: "#00e5ff" },
+      { label: "Gallo",      emoji: "🐓", file: "sonidos/gallo.mp3",      color: "#ffb800" },
       { label: "No mientes", emoji: "🤥", file: "sonidos/no_mientes.mp3", color: "#ff4fd8" },
-      { label: "Risas", emoji: "😂", file: "sonidos/risas.mp3", color: "#00ff9d" }
+      { label: "Risas",      emoji: "😂", file: "sonidos/risas.mp3",      color: "#00ff9d" }
     ];
+
     const DECK_CONFIG = [
-      { id: "A", side: "left", color: "#00e5ff", label: "PLATO A (IZQ)" },
-      { id: "B", side: "left", color: "#00ff9d", label: "PLATO B (IZQ)" },
+      { id: "A", side: "left",  color: "#00e5ff", label: "PLATO A (IZQ)" },
+      { id: "B", side: "left",  color: "#00ff9d", label: "PLATO B (IZQ)" },
       { id: "C", side: "right", color: "#ff4fd8", label: "PLATO C (DER)" },
       { id: "D", side: "right", color: "#ffb800", label: "PLATO D (DER)" }
     ];
-    const state = {}; let apiReady = false, masterVolume = 90, fxVolume = 85, crossfaderValue = 50, autoMixTimer = null, audioCtx = null;
-    let micActive = false, aiSpeaking = false, micStream = null, micGainNode = null, micGainValue = 120, duckLevel = 25;
-    let aiAutoMode = false, aiBusy = false, lastAutoDeckTrigger = null;
+
+    const state = {};
+    let apiReady = false;
+    let masterVolume = 90;
+    let fxVolume = 85;
+    let crossfaderValue = 50;
+    let autoMixTimer = null;
+    let audioCtx = null;
+
+    // Cola de playlist.json
+    let playlistQueue = [];
+    let playlistIndex = 0;
+
+    // Micrófono / Talkover (compartido con la voz del Agente IA)
+    let micActive = false;
+    let aiSpeaking = false;
+    let micStream = null;
+    let micGainNode = null;
+    let micGainValue = 120;
+    let duckLevel = 25;
+
+    // Agente DJ IA
+    let aiAutoMode = false;
+    let aiBusy = false;
+    let lastAutoDeckTrigger = null;
+
     const getApiKey = () => (localStorage.getItem("yt_dj_api_key") || "").trim();
     const getAiProvider = () => localStorage.getItem("yt_dj_ai_provider") || "local";
     const getOllamaModel = () => (localStorage.getItem("yt_dj_ollama_model") || "gemma4").trim();
     const getGeminiKey = () => (localStorage.getItem("yt_dj_gemini_key") || "").trim();
+
     function toggleProviderFields() {
-      const provider = document.getElementById("aiProviderSelect").value;
-      document.getElementById("ollamaFields").style.display = provider === "ollama" ? "block" : "none";
-      document.getElementById("geminiFields").style.display = provider === "gemini" ? "block" : "none";
+      const p = document.getElementById("aiProviderSelect").value;
+      document.getElementById("ollamaFields").style.display = p === "ollama" ? "block" : "none";
+      document.getElementById("geminiFields").style.display = p === "gemini" ? "block" : "none";
     }
+
     function openModal(id) {
       if (id === "apiModal") {
         document.getElementById("apiKeyInput").value = getApiKey();
@@ -183,7 +906,9 @@
       }
       document.getElementById(id).classList.add("open");
     }
+
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
     function saveSettings() {
       localStorage.setItem("yt_dj_api_key", document.getElementById("apiKeyInput").value.trim());
       localStorage.setItem("yt_dj_ai_provider", document.getElementById("aiProviderSelect").value);
@@ -192,112 +917,345 @@
       closeModal("apiModal");
       setAiLog("⚙️ Configuración guardada correctamente.");
     }
+
     function clearApiKeys() {
-      ["yt_dj_api_key", "yt_dj_ai_provider", "yt_dj_ollama_model", "yt_dj_gemini_key"].forEach(key => localStorage.removeItem(key));
+      localStorage.removeItem("yt_dj_api_key");
+      localStorage.removeItem("yt_dj_gemini_key");
       document.getElementById("apiKeyInput").value = "";
       document.getElementById("geminiKeyInput").value = "";
-      document.getElementById("ollamaModelInput").value = "gemma4";
-      document.getElementById("aiProviderSelect").value = "local";
-      toggleProviderFields();
     }
-    function getAudioCtx() { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; audioCtx = new AC(); } if (audioCtx.state === "suspended") audioCtx.resume(); return audioCtx; }
+
     function setAiStatus(text) { document.getElementById("aiStatus").textContent = text; }
     function setAiLog(html) { document.getElementById("aiLog").innerHTML = html; }
-    function escapeHtml(value) { return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]); }
+
+    // === CARGA DE playlist.json ===
+    async function cargarPlaylistDesdeRepo() {
+      try {
+        const resp = await fetch("playlist.json", { cache: "no-store" });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (Array.isArray(data) && data.length) {
+          playlistQueue = data;
+          playlistIndex = 0;
+          setAiLog(`📂 <b>playlist.json</b> cargado desde GitHub: <b>${data.length} canciones</b> listas para mezclar.`);
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById("playlistUpload").addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (Array.isArray(data) && data.length) {
+          playlistQueue = data;
+          playlistIndex = 0;
+          setAiLog(`📂 Cargadas <b>${data.length} canciones</b> desde <b>${file.name}</b>.`);
+        } else {
+          alert("El archivo JSON no contiene una lista de canciones válida.");
+        }
+      } catch (err) {
+        alert("El archivo JSON no es válido.");
+      }
+      e.target.value = "";
+    });
+
+    function cargarSiguienteDePlaylist(deckId) {
+      if (!playlistQueue.length) return null;
+      if (playlistIndex >= playlistQueue.length) playlistIndex = 0;
+      const track = playlistQueue[playlistIndex++];
+      const vid = track.id || extractVideoId(track.url || "");
+      if (!vid) return null;
+      loadVideoById(deckId, vid, true);
+      return `${track.titulo || vid} (${playlistIndex}/${playlistQueue.length})`;
+    }
+
+    // === VOZ DEL AGENTE DJ (TTS con Talkover) ===
     function speakDJ(text) {
       return new Promise(resolve => {
         if (!text || !("speechSynthesis" in window)) { resolve(); return; }
         window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = "es-CO";
-        utterance.rate = 1.05;
-        utterance.pitch = 1.05;
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "es-CO";
+        utter.rate = 1.05;
+        utter.pitch = 1.05;
         aiSpeaking = true;
         applyVolumes();
-        utterance.onend = utterance.onerror = () => {
-          aiSpeaking = false;
-          applyVolumes();
-          resolve();
-        };
-        window.speechSynthesis.speak(utterance);
+        utter.onend = () => { aiSpeaking = false; applyVolumes(); resolve(); };
+        utter.onerror = () => { aiSpeaking = false; applyVolumes(); resolve(); };
+        window.speechSynthesis.speak(utter);
       });
     }
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    // === MICRÓFONO EN VIVO ===
     async function toggleMic() {
-      const btn = document.getElementById("micToggleBtn"), bar = document.getElementById("micBar");
+      const btn = document.getElementById("micToggleBtn");
+      const bar = document.getElementById("micBar");
       if (!micActive) {
         try {
-          if (!micStream) { micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false } }); const ctx = getAudioCtx(), source = ctx.createMediaStreamSource(micStream); micGainNode = ctx.createGain(); micGainNode.gain.value = micGainValue / 100; source.connect(micGainNode).connect(ctx.destination); }
-          else micGainNode.gain.value = micGainValue / 100;
-          micActive = true; btn.textContent = "🎙️ MIC ON"; btn.classList.add("live"); bar.classList.add("open"); applyVolumes();
-        } catch (err) { alert("No se pudo activar el micrófono. Asegúrate de dar permiso y abrir la página desde GitHub Pages (https://)."); }
-      } else { micActive = false; if (micGainNode) micGainNode.gain.value = 0; btn.textContent = "🎙️ MIC OFF"; btn.classList.remove("live"); bar.classList.remove("open"); applyVolumes(); }
+          if (!micStream) {
+            micStream = await navigator.mediaDevices.getUserMedia({
+              audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false }
+            });
+            const ctx = getAudioCtx();
+            const source = ctx.createMediaStreamSource(micStream);
+            micGainNode = ctx.createGain();
+            micGainNode.gain.value = micGainValue / 100;
+            source.connect(micGainNode).connect(ctx.destination);
+          } else {
+            micGainNode.gain.value = micGainValue / 100;
+          }
+          micActive = true;
+          btn.textContent = "🎙️ MIC ON";
+          btn.classList.add("live");
+          bar.classList.add("open");
+          applyVolumes();
+        } catch (err) {
+          alert("No se pudo activar el micrófono. Da permiso en Brave y abre desde GitHub Pages (https://).");
+        }
+      } else {
+        micActive = false;
+        if (micGainNode) micGainNode.gain.value = 0;
+        btn.textContent = "🎙️ MIC OFF";
+        btn.classList.remove("live");
+        bar.classList.remove("open");
+        applyVolumes();
+      }
     }
-    document.getElementById("micGain").addEventListener("input", e => { micGainValue = Number(e.target.value); document.getElementById("micGainVal").textContent = `${micGainValue}%`; if (micActive && micGainNode) micGainNode.gain.value = micGainValue / 100; });
-    document.getElementById("duckLevel").addEventListener("input", e => { duckLevel = Number(e.target.value); document.getElementById("duckLevelVal").textContent = `${duckLevel}%`; if (micActive || aiSpeaking) applyVolumes(); });
-    function flashPad(btn) { if (!btn) return; btn.classList.add("hit"); setTimeout(() => btn.classList.remove("hit"), 180); }
+
+    document.getElementById("micGain").addEventListener("input", e => {
+      micGainValue = Number(e.target.value);
+      document.getElementById("micGainVal").textContent = `${micGainValue}%`;
+      if (micActive && micGainNode) micGainNode.gain.value = micGainValue / 100;
+    });
+
+    document.getElementById("duckLevel").addEventListener("input", e => {
+      duckLevel = Number(e.target.value);
+      document.getElementById("duckLevelVal").textContent = `${duckLevel}%`;
+      if (micActive || aiSpeaking) applyVolumes();
+    });
+
+    function flashPad(btn) {
+      if (!btn) return;
+      btn.classList.add("hit");
+      setTimeout(() => btn.classList.remove("hit"), 180);
+    }
+
     function createAudioPad(label, emoji, url, color) {
-      const grid = document.getElementById("customFxGrid"), audio = new Audio(url); audio.preload = "auto";
-      const btn = document.createElement("button"); btn.className = "fx-pad"; btn.style.setProperty("--pad-color", color); btn.innerHTML = `<span class="fx-emoji">${emoji}</span><span>${label}</span>`;
-      btn.addEventListener("click", () => { flashPad(btn); audio.pause(); audio.currentTime = 0; audio.volume = Math.min(1, (fxVolume / 100) * (masterVolume / 100)); audio.play().catch(() => alert(`No se encontró el archivo "${url}". Verifica que esté subido en tu carpeta sonidos/ en GitHub.`)); }); grid.appendChild(btn);
+      const grid = document.getElementById("customFxGrid");
+      const audio = new Audio(url);
+      audio.preload = "auto";
+      const btn = document.createElement("button");
+      btn.className = "fx-pad";
+      btn.style.setProperty("--pad-color", color);
+      btn.innerHTML = `<span class="fx-emoji">${emoji}</span><span>${label}</span>`;
+      btn.addEventListener("click", () => {
+        flashPad(btn);
+        audio.pause(); audio.currentTime = 0;
+        audio.volume = Math.min(1, (fxVolume / 100) * (masterVolume / 100));
+        audio.play().catch(() => {
+          alert(`No se encontró "${url}". Verifica que esté en tu carpeta sonidos/ en GitHub.`);
+        });
+      });
+      grid.appendChild(btn);
     }
-    function initRepoSounds() { REPOS_SOUNDS.forEach(s => createAudioPad(s.label, s.emoji, s.file, s.color)); }
+
+    function initRepoSounds() {
+      REPOS_SOUNDS.forEach(s => createAudioPad(s.label, s.emoji, s.file, s.color));
+    }
+
     function playSynthFX(type, btn) {
-      flashPad(btn || document.getElementById(`fx-${type}`)); const ctx = getAudioCtx(), now = ctx.currentTime, gainVal = (fxVolume / 100) * (masterVolume / 100);
-      if (type === "airhorn") [370,466,554,740].forEach(freq => { const osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = "sawtooth"; osc.frequency.setValueAtTime(freq,now); osc.frequency.linearRampToValueAtTime(freq*1.01,now+.65); gain.gain.setValueAtTime(.001,now); gain.gain.exponentialRampToValueAtTime(gainVal*.22,now+.02); gain.gain.setValueAtTime(gainVal*.18,now+.55); gain.gain.exponentialRampToValueAtTime(.001,now+.8); osc.connect(gain).connect(ctx.destination); osc.start(now); osc.stop(now+.82); });
-      else if (type === "siren") { const osc=ctx.createOscillator(),gain=ctx.createGain(); osc.type="square"; osc.frequency.setValueAtTime(520,now); osc.frequency.linearRampToValueAtTime(1180,now+.35); osc.frequency.linearRampToValueAtTime(520,now+.7); osc.frequency.linearRampToValueAtTime(1180,now+1.05); osc.frequency.linearRampToValueAtTime(520,now+1.4); gain.gain.setValueAtTime(gainVal*.18,now); gain.gain.exponentialRampToValueAtTime(.001,now+1.45); osc.connect(gain).connect(ctx.destination); osc.start(now); osc.stop(now+1.48); }
-      else if (type === "laser") { const osc=ctx.createOscillator(),gain=ctx.createGain(); osc.type="sawtooth"; osc.frequency.setValueAtTime(1400,now); osc.frequency.exponentialRampToValueAtTime(90,now+.28); gain.gain.setValueAtTime(gainVal*.3,now); gain.gain.exponentialRampToValueAtTime(.001,now+.3); osc.connect(gain).connect(ctx.destination); osc.start(now); osc.stop(now+.32); }
-      else if (type === "drop") { const osc=ctx.createOscillator(),gain=ctx.createGain(); osc.type="sine"; osc.frequency.setValueAtTime(150,now); osc.frequency.exponentialRampToValueAtTime(32,now+.9); gain.gain.setValueAtTime(gainVal*.7,now); gain.gain.exponentialRampToValueAtTime(.001,now+1.1); osc.connect(gain).connect(ctx.destination); osc.start(now); osc.stop(now+1.12); }
-      else if (type === "badumtss") { [0,.18].forEach((offset,i) => { const osc=ctx.createOscillator(),gain=ctx.createGain(); osc.type="sine"; osc.frequency.setValueAtTime(i===0?150:120,now+offset); osc.frequency.exponentialRampToValueAtTime(45,now+offset+.14); gain.gain.setValueAtTime(gainVal*.55,now+offset); gain.gain.exponentialRampToValueAtTime(.001,now+offset+.16); osc.connect(gain).connect(ctx.destination); osc.start(now+offset); osc.stop(now+offset+.18); }); const bufSize=ctx.sampleRate*.55,buf=ctx.createBuffer(1,bufSize,ctx.sampleRate),data=buf.getChannelData(0); for(let i=0;i<bufSize;i++) data[i]=Math.random()*2-1; const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),nGain=ctx.createGain(); noise.buffer=buf; filter.type="highpass"; filter.frequency.value=3500; nGain.gain.setValueAtTime(gainVal*.25,now+.36); nGain.gain.exponentialRampToValueAtTime(.001,now+.9); noise.connect(filter).connect(nGain).connect(ctx.destination); noise.start(now+.36); }
-      else if (type === "duck") { const osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain(); osc.type="sawtooth"; osc.frequency.setValueAtTime(340,now); osc.frequency.exponentialRampToValueAtTime(190,now+.18); filter.type="bandpass"; filter.frequency.setValueAtTime(1400,now); filter.frequency.exponentialRampToValueAtTime(650,now+.18); filter.Q.value=5; gain.gain.setValueAtTime(gainVal*.45,now); gain.gain.exponentialRampToValueAtTime(.001,now+.2); osc.connect(filter).connect(gain).connect(ctx.destination); osc.start(now); osc.stop(now+.22); }
+      const targetBtn = btn || document.getElementById(`fx-${type}`);
+      flashPad(targetBtn);
+      const ctx = getAudioCtx();
+      const now = ctx.currentTime;
+      const gainVal = (fxVolume / 100) * (masterVolume / 100);
+
+      if (type === "airhorn") {
+        [370, 466, 554, 740].forEach(freq => {
+          const osc = ctx.createOscillator(); const gain = ctx.createGain();
+          osc.type = "sawtooth"; osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.linearRampToValueAtTime(freq * 1.01, now + 0.65);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(gainVal * 0.22, now + 0.02);
+          gain.gain.setValueAtTime(gainVal * 0.18, now + 0.55);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.82);
+        });
+      } else if (type === "siren") {
+        const osc = ctx.createOscillator(); const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.linearRampToValueAtTime(1180, now + 0.35);
+        osc.frequency.linearRampToValueAtTime(520, now + 0.7);
+        osc.frequency.linearRampToValueAtTime(1180, now + 1.05);
+        osc.frequency.linearRampToValueAtTime(520, now + 1.4);
+        gain.gain.setValueAtTime(gainVal * 0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.45);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now); osc.stop(now + 1.48);
+      } else if (type === "laser") {
+        const osc = ctx.createOscillator(); const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(1400, now);
+        osc.frequency.exponentialRampToValueAtTime(90, now + 0.28);
+        gain.gain.setValueAtTime(gainVal * 0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.32);
+      } else if (type === "drop") {
+        const osc = ctx.createOscillator(); const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.exponentialRampToValueAtTime(32, now + 0.9);
+        gain.gain.setValueAtTime(gainVal * 0.7, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now); osc.stop(now + 1.12);
+      } else if (type === "badumtss") {
+        [0, 0.18].forEach((offset, i) => {
+          const osc = ctx.createOscillator(); const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(i === 0 ? 150 : 120, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(45, now + offset + 0.14);
+          gain.gain.setValueAtTime(gainVal * 0.55, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.16);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now + offset); osc.stop(now + offset + 0.18);
+        });
+        const bufSize = ctx.sampleRate * 0.55;
+        const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+        const noise = ctx.createBufferSource(); noise.buffer = buf;
+        const filter = ctx.createBiquadFilter(); filter.type = "highpass"; filter.frequency.value = 3500;
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(gainVal * 0.25, now + 0.36);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+        noise.connect(filter).connect(nGain).connect(ctx.destination);
+        noise.start(now + 0.36);
+      } else if (type === "duck") {
+        const osc = ctx.createOscillator(); const filter = ctx.createBiquadFilter(); const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(190, now + 0.18);
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(1400, now);
+        filter.frequency.exponentialRampToValueAtTime(650, now + 0.18);
+        filter.Q.value = 5;
+        gain.gain.setValueAtTime(gainVal * 0.45, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(filter).connect(gain).connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.22);
+      }
     }
-    const customColors=["#00e5ff","#00ff9d","#ff4fd8","#ffb800","#ff6b6b","#a29bfe"];
-    document.getElementById("fxUpload").addEventListener("change",e=>{ const files=Array.from(e.target.files||[]),grid=document.getElementById("customFxGrid"); files.forEach((file,idx)=>{ const url=URL.createObjectURL(file),label=file.name.replace(/\.[^/.]+$/,'').slice(0,18),color=customColors[(grid.children.length+idx)%customColors.length]; createAudioPad(label,"🔊",url,color); }); e.target.value=""; });
-    document.getElementById("fxVol").addEventListener("input",e=>{ fxVolume=Number(e.target.value); document.getElementById("fxVolVal").textContent=`${fxVolume}%`; });
-    function pickNextDeck() { return crossfaderValue < 50 ? "C" : "A"; }
+
+    const customColors = ["#00e5ff", "#00ff9d", "#ff4fd8", "#ffb800", "#ff6b6b", "#a29bfe"];
+    document.getElementById("fxUpload").addEventListener("change", e => {
+      const files = Array.from(e.target.files || []);
+      const grid = document.getElementById("customFxGrid");
+      files.forEach((file, idx) => {
+        const url = URL.createObjectURL(file);
+        const label = file.name.replace(/\.[^/.]+$/, "").slice(0, 18);
+        const color = customColors[(grid.children.length + idx) % customColors.length];
+        createAudioPad(label, "🔊", url, color);
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("fxVol").addEventListener("input", e => {
+      fxVolume = Number(e.target.value);
+      document.getElementById("fxVolVal").textContent = `${fxVolume}%`;
+    });
+
+    // === HERRAMIENTAS DEL AGENTE DJ IA ===
+    function pickNextDeck() {
+      return crossfaderValue < 50 ? "C" : "A";
+    }
+
     async function searchFirstAndLoad(deckId, query) {
+      // Prioridad 1: si hay playlist.json cargada, toma la siguiente canción
+      if (playlistQueue.length) {
+        return cargarSiguienteDePlaylist(deckId);
+      }
+      // Prioridad 2: búsqueda por YouTube Data API v3 si hay clave
       const key = getApiKey();
       if (!key) {
         document.getElementById(`q-${deckId}`).value = query;
         return false;
       }
-      const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=3&q=${encodeURIComponent(query)}&key=${encodeURIComponent(key)}`;
-      const response = await fetch(url);
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error?.message || "Error al buscar en YouTube.");
-      if (!data.items?.length) return false;
-      const item = data.items[0];
-      loadVideoById(deckId, item.id.videoId, true);
-      return item.snippet.title;
+      try {
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=3&q=${encodeURIComponent(query)}&key=${encodeURIComponent(key)}`;
+        const resp = await fetch(url);
+        const data = await resp.json();
+        if (data.items && data.items.length) {
+          const item = data.items[0];
+          loadVideoById(deckId, item.id.videoId, true);
+          return item.snippet.title;
+        }
+      } catch (e) {}
+      return false;
     }
+
     function parseAgentJson(raw) {
-      const start = raw.indexOf("{"), end = raw.lastIndexOf("}");
-      if (start < 0 || end <= start) return null;
-      try { return JSON.parse(raw.slice(start, end + 1)); } catch (error) { return null; }
+      try {
+        const start = raw.indexOf("{");
+        const end = raw.lastIndexOf("}");
+        if (start >= 0 && end > start) return JSON.parse(raw.slice(start, end + 1));
+      } catch (e) {}
+      return null;
     }
+
     async function callBrain(userPrompt) {
-      const provider = getAiProvider(), targetDeck = pickNextDeck();
-      const systemPrompt = `Eres un DJ animador de fiesta carismático y corto de palabras. Responde ÚNICAMENTE con JSON válido: {"hablar":"frase corta animando la fiesta","busqueda":"terminos para buscar en youtube o vacio","fx":"airhorn|siren|laser|badumtss|drop|duck|ninguno","automix":true,"plato":"${targetDeck}"}`;
+      const provider = getAiProvider();
+      const targetDeck = pickNextDeck();
+      const systemPrompt =
+        `Eres un DJ animador de fiesta carismático y corto de palabras. ` +
+        `Responde SIEMPRE ÚNICAMENTE con un JSON válido (sin markdown ni texto extra) con esta estructura: ` +
+        `{"hablar":"frase corta animando la fiesta","busqueda":"terminos para buscar en youtube o vacio","fx":"airhorn|siren|laser|badumtss|drop|duck|ninguno","automix":true,"plato":"${targetDeck}"}`;
+
       if (provider === "ollama") {
-        const response = await fetch("http://localhost:11434/api/chat", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ model: getOllamaModel(), stream: false, messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt }] })
+        const resp = await fetch("http://localhost:11434/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: getOllamaModel(),
+            stream: false,
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: userPrompt }
+            ]
+          })
         });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "No se pudo conectar con Ollama.");
-        return parseAgentJson(data.message?.content || "");
+        const data = await resp.json();
+        return parseAgentJson((data.message && data.message.content) || "");
       }
-      if (provider === "gemini") {
-        const key = getGeminiKey();
-        if (!key) throw new Error("Agrega tu clave de Gemini en ⚙️ API.");
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
-        const response = await fetch(url, {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text: `${systemPrompt}\n\nPedido: ${userPrompt}` }] }] })
+
+      if (provider === "gemini" && getGeminiKey()) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(getGeminiKey())}`;
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `${systemPrompt}\n\nPedido: ${userPrompt}` }] }]
+          })
         });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error?.message || "Error al comunicarse con Gemini.");
-        return parseAgentJson(data.candidates?.[0]?.content?.parts?.[0]?.text || "");
+        const data = await resp.json();
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        return parseAgentJson(text);
       }
+
       const lower = userPrompt.toLowerCase();
       let fx = "airhorn";
       if (lower.includes("sirena")) fx = "siren";
@@ -305,118 +1263,448 @@
       else if (lower.includes("pato")) fx = "duck";
       else if (lower.includes("chiste") || lower.includes("tambo")) fx = "badumtss";
       else if (lower.includes("drop") || lower.includes("bajo")) fx = "drop";
-      return { hablar: "¡Que no pare la fiesta! Ahí les va lo que pidieron, ¡arriba esas manos!", busqueda: userPrompt, fx, automix: true, plato: targetDeck };
+
+      return {
+        hablar: `¡Que no pare la fiesta! Ahí les va el siguiente temazo, ¡arriba esas manos!`,
+        busqueda: userPrompt,
+        fx,
+        automix: true,
+        plato: targetDeck
+      };
     }
+
     async function askAgent(customPrompt) {
       if (aiBusy) return;
-      const input = document.getElementById("aiPrompt");
-      const prompt = (customPrompt || input.value).trim();
+      const inputEl = document.getElementById("aiPrompt");
+      const prompt = (customPrompt || inputEl.value).trim();
       if (!prompt) return;
-      if (!customPrompt) input.value = "";
+      if (!customPrompt) inputEl.value = "";
+
       aiBusy = true;
       setAiStatus("Pensando...");
       try {
         const plan = await callBrain(prompt);
-        if (!plan || typeof plan !== "object") throw new Error("No se pudo interpretar la respuesta del Agente.");
-        const deckId = ["A", "B", "C", "D"].includes(plan.plato) ? plan.plato : pickNextDeck();
+        if (!plan) throw new Error("No se pudo interpretar la respuesta del Agente.");
+
+        const deckId = ["A","B","C","D"].includes(plan.plato) ? plan.plato : pickNextDeck();
         let loadedInfo = "";
-        if (plan.busqueda) {
-          setAiStatus(`Buscando en Plato ${deckId}...`);
-          const title = await searchFirstAndLoad(deckId, String(plan.busqueda));
-          loadedInfo = title
-            ? ` | 🎵 Plato ${deckId}: <b>${escapeHtml(title)}</b>`
-            : ` | 🔎 Búsqueda preparada en Plato ${deckId}`;
+
+        if (plan.busqueda || playlistQueue.length) {
+          setAiStatus(`Cargando en Plato ${deckId}...`);
+          const title = await searchFirstAndLoad(deckId, plan.busqueda || "");
+          if (title) loadedInfo = ` | 🎵 Plato ${deckId}: <b>${title}</b>`;
+          else if (plan.busqueda) loadedInfo = ` | 🔎 Escrito "${plan.busqueda}" en Plato ${deckId}`;
         }
-        if (["airhorn", "siren", "laser", "badumtss", "drop", "duck"].includes(plan.fx)) playSynthFX(plan.fx);
+
+        if (plan.fx && plan.fx !== "ninguno") playSynthFX(plan.fx);
+
         if (plan.hablar) {
-          const speech = String(plan.hablar);
           setAiStatus("Hablando...");
-          setAiLog(`🎙️ <b>DJ IA:</b> "${escapeHtml(speech)}"${loadedInfo}`);
-          await speakDJ(speech);
+          setAiLog(`🎙️ <b>DJ IA:</b> "${plan.hablar}"${loadedInfo}`);
+          await speakDJ(plan.hablar);
         } else {
           setAiLog(`🤖 Ejecutado.${loadedInfo}`);
         }
+
         if (plan.automix) startAutoMixTo(deckId);
         setAiStatus("Listo");
-      } catch (error) {
+      } catch (err) {
         setAiStatus("Error");
-        setAiLog(`⚠️ Error del Agente: ${escapeHtml(error.message || "Error desconocido")}. Revisa <b>⚙️ API</b>.`);
+        setAiLog(`⚠️ Error del Agente: ${err.message}. Revisa <b>⚙️ API</b>.`);
       } finally {
         aiBusy = false;
       }
     }
+
     function toggleAiAuto() {
       aiAutoMode = !aiAutoMode;
-      const button = document.getElementById("aiAutoBtn");
-      button.textContent = aiAutoMode ? "🤖 PILOTO: ON" : "🤖 PILOTO: OFF";
-      button.classList.toggle("on", aiAutoMode);
+      const btn = document.getElementById("aiAutoBtn");
+      btn.textContent = aiAutoMode ? "🤖 PILOTO: ON" : "🤖 PILOTO: OFF";
+      btn.classList.toggle("on", aiAutoMode);
       setAiStatus(aiAutoMode ? "Piloto activo" : "En espera");
       setAiLog(aiAutoMode
-        ? "🤖 <b>Piloto Automático activado:</b> buscaré otra canción cuando falten 20 segundos."
+        ? "🤖 <b>Piloto Automático activado:</b> cuando falten 20s para acabar la canción actual, cargo la siguiente, animo y mezclo solo."
         : "⏸️ Piloto Automático desactivado.");
     }
-    function startAutoMixTo(deckId) {
-      const config = DECK_CONFIG.find(deck => deck.id === deckId);
-      if (!config) return;
-      const target = config.side === "left" ? 0 : 100;
+
+    function startAutoMixTo(targetDeckId) {
+      const cfg = DECK_CONFIG.find(c => c.id === targetDeckId);
+      if (!cfg) return;
+      const target = cfg.side === "left" ? 0 : 100;
       if (autoMixTimer) { clearInterval(autoMixTimer); autoMixTimer = null; }
-      if (crossfaderValue === target) return;
       const step = target > crossfaderValue ? 1 : -1;
       autoMixTimer = setInterval(() => {
         const next = crossfaderValue + step;
         cfEl.value = next;
         updateCrossfaderUI(next);
         if ((step > 0 && next >= target) || (step < 0 && next <= target)) {
-          clearInterval(autoMixTimer);
-          autoMixTimer = null;
+          clearInterval(autoMixTimer); autoMixTimer = null;
         }
       }, 60);
     }
+
     function buildUI() {
-      const grid=document.getElementById("decksGrid");
-      DECK_CONFIG.forEach(cfg=>{
-        state[cfg.id]={player:null,videoId:null,vol:90,cue:0,loopA:null,loopB:null,playing:false,seeking:false};
-        const el=document.createElement("section"); el.className="deck"; el.style.setProperty("--accent",cfg.color);
-        el.innerHTML=`<div class="deck-header"><div class="deck-title"><span class="status-dot" id="dot-${cfg.id}"></span><span>${cfg.label}</span></div><span class="group-tag">${cfg.side==="left"?"Canal L":"Canal R"}</span></div>
-          <div class="search-row"><input type="text" id="q-${cfg.id}" placeholder="Buscar canción o pegar link..." /><button class="btn btn-primary" onclick="searchOrLoad('${cfg.id}')">BUSCAR</button></div><div class="results-box" id="res-${cfg.id}"></div>
-          <div class="media-row"><div class="player-wrap"><div id="yt-${cfg.id}"></div></div><div class="jog-wheel" id="jog-${cfg.id}"><div class="jog-marker"></div><span class="jog-label">${cfg.id}</span></div></div>
-          <div class="progress-row"><input type="range" id="seek-${cfg.id}" min="0" max="100" value="0" /><div class="time-row"><span id="cur-${cfg.id}">0:00</span><span id="loopInfo-${cfg.id}"></span><span id="dur-${cfg.id}">0:00</span></div></div>
-          <div class="controls-row"><button class="btn btn-primary" id="play-${cfg.id}" onclick="togglePlay('${cfg.id}')">▶ PLAY</button><button class="btn" onclick="triggerCue('${cfg.id}')">CUE</button><button class="btn" onclick="setCueHere('${cfg.id}')">SET CUE</button><button class="btn" id="loop-${cfg.id}" onclick="toggleLoop('${cfg.id}')">LOOP</button><button class="btn" onclick="clearLoop('${cfg.id}')">CLR</button></div>
-          <div class="mixer-row"><div class="fader-box"><div style="display:flex;justify-content:space-between;"><span>VOLUMEN</span><span id="volVal-${cfg.id}">90%</span></div><input type="range" id="vol-${cfg.id}" min="0" max="100" value="90" /></div><select class="tempo-select" id="rate-${cfg.id}"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1.0x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2.0x</option></select></div>`;
+      const grid = document.getElementById("decksGrid");
+      DECK_CONFIG.forEach(cfg => {
+        state[cfg.id] = {
+          player: null, videoId: null, vol: 90,
+          cue: 0, loopA: null, loopB: null, playing: false, seeking: false
+        };
+
+        const el = document.createElement("section");
+        el.className = "deck";
+        el.style.setProperty("--accent", cfg.color);
+        el.innerHTML = `
+          <div class="deck-header">
+            <div class="deck-title">
+              <span class="status-dot" id="dot-${cfg.id}"></span>
+              <span>${cfg.label}</span>
+            </div>
+            <span class="group-tag">${cfg.side === "left" ? "Canal L" : "Canal R"}</span>
+          </div>
+
+          <div class="search-row">
+            <input type="text" id="q-${cfg.id}" placeholder="Buscar canción o pegar link..." />
+            <button class="btn btn-primary" onclick="searchOrLoad('${cfg.id}')">BUSCAR</button>
+          </div>
+          <div class="results-box" id="res-${cfg.id}"></div>
+
+          <div class="media-row">
+            <div class="player-wrap"><div id="yt-${cfg.id}"></div></div>
+            <div class="jog-wheel" id="jog-${cfg.id}">
+              <div class="jog-marker"></div>
+              <span class="jog-label">${cfg.id}</span>
+            </div>
+          </div>
+
+          <div class="progress-row">
+            <input type="range" id="seek-${cfg.id}" min="0" max="100" value="0" />
+            <div class="time-row">
+              <span id="cur-${cfg.id}">0:00</span>
+              <span id="loopInfo-${cfg.id}"></span>
+              <span id="dur-${cfg.id}">0:00</span>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <button class="btn btn-primary" id="play-${cfg.id}" onclick="togglePlay('${cfg.id}')">▶ PLAY</button>
+            <button class="btn" onclick="triggerCue('${cfg.id}')">CUE</button>
+            <button class="btn" onclick="setCueHere('${cfg.id}')">SET CUE</button>
+            <button class="btn" id="loop-${cfg.id}" onclick="toggleLoop('${cfg.id}')">LOOP</button>
+            <button class="btn" onclick="clearLoop('${cfg.id}')">CLR</button>
+          </div>
+
+          <div class="mixer-row">
+            <div class="fader-box">
+              <div style="display:flex; justify-content:space-between;">
+                <span>VOLUMEN</span>
+                <span id="volVal-${cfg.id}">90%</span>
+              </div>
+              <input type="range" id="vol-${cfg.id}" min="0" max="100" value="90" />
+            </div>
+            <select class="tempo-select" id="rate-${cfg.id}">
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2.0x</option>
+            </select>
+          </div>
+        `;
         grid.appendChild(el);
-        document.getElementById(`vol-${cfg.id}`).addEventListener("input",e=>{state[cfg.id].vol=Number(e.target.value);document.getElementById(`volVal-${cfg.id}`).textContent=`${state[cfg.id].vol}%`;applyVolumes();});
-        document.getElementById(`rate-${cfg.id}`).addEventListener("change",e=>{const p=state[cfg.id].player;if(p&&p.setPlaybackRate)p.setPlaybackRate(Number(e.target.value));});
-        const seekEl=document.getElementById(`seek-${cfg.id}`); seekEl.addEventListener("input",()=>{state[cfg.id].seeking=true;}); seekEl.addEventListener("change",e=>{const p=state[cfg.id].player;if(p&&p.getDuration){const dur=p.getDuration()||0;p.seekTo((Number(e.target.value)/100)*dur,true);}state[cfg.id].seeking=false;});
-        document.getElementById(`q-${cfg.id}`).addEventListener("keydown",e=>{if(e.key==="Enter")searchOrLoad(cfg.id);});
+
+        document.getElementById(`vol-${cfg.id}`).addEventListener("input", e => {
+          state[cfg.id].vol = Number(e.target.value);
+          document.getElementById(`volVal-${cfg.id}`).textContent = `${state[cfg.id].vol}%`;
+          applyVolumes();
+        });
+
+        document.getElementById(`rate-${cfg.id}`).addEventListener("change", e => {
+          const p = state[cfg.id].player;
+          if (p && p.setPlaybackRate) p.setPlaybackRate(Number(e.target.value));
+        });
+
+        const seekEl = document.getElementById(`seek-${cfg.id}`);
+        seekEl.addEventListener("input", () => { state[cfg.id].seeking = true; });
+        seekEl.addEventListener("change", e => {
+          const p = state[cfg.id].player;
+          if (p && p.getDuration) {
+            const dur = p.getDuration() || 0;
+            p.seekTo((Number(e.target.value) / 100) * dur, true);
+          }
+          state[cfg.id].seeking = false;
+        });
+
+        document.getElementById(`q-${cfg.id}`).addEventListener("keydown", e => {
+          if (e.key === "Enter") searchOrLoad(cfg.id);
+        });
       });
-      document.getElementById("aiPrompt").addEventListener("keydown", e => { if (e.key === "Enter") askAgent(); });
+
+      document.getElementById("aiPrompt").addEventListener("keydown", e => {
+        if (e.key === "Enter") askAgent();
+      });
     }
-    function onYouTubeIframeAPIReady(){apiReady=true;}
-    function extractVideoId(input){if(!input)return null;const clean=input.trim();if(/^[a-zA-Z0-9_-]{11}$/.test(clean))return clean;const patterns=[/[?&]v=([a-zA-Z0-9_-]{11})/,/youtu\.be\/([a-zA-Z0-9_-]{11})/,/\/embed\/([a-zA-Z0-9_-]{11})/,/\/shorts\/([a-zA-Z0-9_-]{11})/,/\/live\/([a-zA-Z0-9_-]{11})/];for(const re of patterns){const m=clean.match(re);if(m)return m[1];}return null;}
-    async function searchOrLoad(id){
-      const q=document.getElementById(`q-${id}`).value.trim(),box=document.getElementById(`res-${id}`);if(!q)return;
-      const directId=extractVideoId(q);if(directId){box.classList.remove("open");loadVideoById(id,directId);return;}
-      const key=getApiKey();if(!key){box.innerHTML=`<div style="font-size:.76rem;color:var(--muted);padding:4px;">Para buscar directo aquí, agrega tu clave gratuita en <b>⚙️ API</b>.</div><a class="btn" style="text-decoration:none;" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}">🔎 Abrir búsqueda en YouTube</a>`;box.classList.add("open");return;}
-      box.innerHTML='<div style="font-size:.76rem;color:var(--muted);padding:4px;">Buscando...</div>';box.classList.add("open");
-      try{const url=`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=5&q=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}`,resp=await fetch(url),data=await resp.json();if(!resp.ok)throw new Error(data.error?.message||"Error de búsqueda");if(!data.items||!data.items.length){box.innerHTML='<div style="font-size:.76rem;color:#ff7a85;padding:4px;">No se encontraron resultados.</div>';return;}box.innerHTML="";data.items.forEach(item=>{const vid=item.id.videoId,title=item.snippet.title,ch=item.snippet.channelTitle,thumb=(item.snippet.thumbnails.medium||item.snippet.thumbnails.default).url,btn=document.createElement("button");btn.className="result-item";btn.innerHTML=`<img src="${thumb}" alt="" /><div><div class="result-title"></div><div class="result-ch"></div></div>`;btn.querySelector(".result-title").textContent=title;btn.querySelector(".result-ch").textContent=ch;btn.addEventListener("click",()=>{box.classList.remove("open");loadVideoById(id,vid);});box.appendChild(btn);});}
-      catch(err){box.innerHTML=`<div style="font-size:.76rem;color:#ff7a85;padding:4px;">Error al buscar: ${err.message}</div>`;}
+
+    function onYouTubeIframeAPIReady() { apiReady = true; }
+
+    function extractVideoId(input) {
+      if (!input) return null;
+      const clean = input.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(clean)) return clean;
+      const patterns = [
+        /[?&]v=([a-zA-Z0-9_-]{11})/,
+        /youtu\.be\/([a-zA-Z0-9_-]{11})/,
+        /\/embed\/([a-zA-Z0-9_-]{11})/,
+        /\/shorts\/([a-zA-Z0-9_-]{11})/,
+        /\/live\/([a-zA-Z0-9_-]{11})/
+      ];
+      for (const re of patterns) {
+        const m = clean.match(re);
+        if (m) return m[1];
+      }
+      return null;
     }
-    function loadVideoById(id,vid,autoPlay=false){if(!apiReady){alert("La API de YouTube aún carga. Reintenta en 2 segundos.");return;}const d=state[id];d.videoId=vid;d.cue=0;d.loopA=null;d.loopB=null;document.getElementById(`loopInfo-${id}`).textContent="";document.getElementById(`loop-${id}`).classList.remove("btn-active");if(d.player&&d.player.cueVideoById){if(autoPlay&&d.player.loadVideoById)d.player.loadVideoById(vid);else d.player.cueVideoById(vid);applyVolumes();}else{d.player=new YT.Player(`yt-${id}`,{videoId:vid,playerVars:{playsinline:1,rel:0,modestbranding:1,controls:1},events:{onReady:()=>{applyVolumes();if(autoPlay)d.player.playVideo();},onStateChange:e=>onDeckStateChange(id,e.data)}});}}
-    function onDeckStateChange(id,ytState){const playing=ytState===YT.PlayerState.PLAYING;state[id].playing=playing;document.getElementById(`dot-${id}`).classList.toggle("playing",playing);document.getElementById(`jog-${id}`).classList.toggle("spinning",playing);document.getElementById(`play-${id}`).textContent=playing?"❚❚ PAUSA":"▶ PLAY";if(playing)applyVolumes();}
-    function togglePlay(id){const p=state[id].player;if(!p||!p.getPlayerState)return;if(p.getPlayerState()===YT.PlayerState.PLAYING)p.pauseVideo();else p.playVideo();}
-    function setCueHere(id){const p=state[id].player;if(!p||!p.getCurrentTime)return;state[id].cue=p.getCurrentTime()||0;document.getElementById(`loopInfo-${id}`).textContent=`CUE ${fmtTime(state[id].cue)}`;}
-    function triggerCue(id){const p=state[id].player;if(!p||!p.seekTo)return;p.seekTo(state[id].cue||0,true);p.playVideo();}
-    function toggleLoop(id){const d=state[id],p=d.player;if(!p||!p.getCurrentTime)return;const btn=document.getElementById(`loop-${id}`),t=p.getCurrentTime()||0;if(d.loopA===null){d.loopA=t;btn.classList.add("btn-active");document.getElementById(`loopInfo-${id}`).textContent=`A: ${fmtTime(d.loopA)} → B?`;}else if(d.loopB===null){if(t>d.loopA+.3){d.loopB=t;document.getElementById(`loopInfo-${id}`).textContent=`LOOP ${fmtTime(d.loopA)}-${fmtTime(d.loopB)}`;}else clearLoop(id);}else clearLoop(id);}
-    function clearLoop(id){state[id].loopA=null;state[id].loopB=null;document.getElementById(`loop-${id}`).classList.remove("btn-active");document.getElementById(`loopInfo-${id}`).textContent="";}
-    function applyVolumes(){const cf=crossfaderValue/100,leftGain=Math.min(1,(1-cf)*2),rightGain=Math.min(1,cf*2),master=masterVolume/100,duckFactor=(micActive||aiSpeaking)?duckLevel/100:1;DECK_CONFIG.forEach(cfg=>{const d=state[cfg.id];if(!d.player||!d.player.setVolume)return;const sideGain=cfg.side==="left"?leftGain:rightGain;d.player.setVolume(Math.round(d.vol*sideGain*master*duckFactor));});}
-    function fmtTime(sec){if(!isFinite(sec)||sec<0)return"0:00";const m=Math.floor(sec/60),s=Math.floor(sec%60);return`${m}:${s<10?"0":""}${s}`;}
-    setInterval(()=>{DECK_CONFIG.forEach(cfg=>{const d=state[cfg.id],p=d.player;if(!p||!p.getCurrentTime||!p.getDuration)return;const dur=p.getDuration()||0,cur=p.getCurrentTime()||0;if(dur>0&&!d.seeking)document.getElementById(`seek-${cfg.id}`).value=(cur/dur)*100;document.getElementById(`cur-${cfg.id}`).textContent=fmtTime(cur);document.getElementById(`dur-${cfg.id}`).textContent=fmtTime(dur);if(d.loopA!==null&&d.loopB!==null&&cur>=d.loopB)p.seekTo(d.loopA,true);if(aiAutoMode&&d.playing&&dur>35&&dur-cur<=20&&lastAutoDeckTrigger!==`${cfg.id}:${d.videoId}`){lastAutoDeckTrigger=`${cfg.id}:${d.videoId}`;askAgent("La canción actual está por terminar. Sugiere e inicia el siguiente tema alegre para la fiesta con una frase corta.");}});},250);
-    document.getElementById("masterVol").addEventListener("input",e=>{masterVolume=Number(e.target.value);document.getElementById("masterVal").textContent=`${masterVolume}%`;applyVolumes();});
-    const cfEl=document.getElementById("crossfader");function updateCrossfaderUI(val){crossfaderValue=val;const leftPct=Math.round(100-val),rightPct=Math.round(val);document.getElementById("cfReadout").textContent=val===50?"CENTRO (50 / 50)":`IZQ ${leftPct}% / DER ${rightPct}%`;applyVolumes();}
-    cfEl.addEventListener("input",e=>{if(autoMixTimer){clearInterval(autoMixTimer);autoMixTimer=null;}updateCrossfaderUI(Number(e.target.value));});
-    document.getElementById("autoMixBtn").addEventListener("click",()=>{if(autoMixTimer){clearInterval(autoMixTimer);autoMixTimer=null;return;}const target=crossfaderValue<50?100:0,step=target>crossfaderValue?1:-1;autoMixTimer=setInterval(()=>{const next=crossfaderValue+step;cfEl.value=next;updateCrossfaderUI(next);if((step>0&&next>=target)||(step<0&&next<=target)){clearInterval(autoMixTimer);autoMixTimer=null;}},60);});
-    document.getElementById("stopAllBtn").addEventListener("click",()=>{DECK_CONFIG.forEach(cfg=>{const p=state[cfg.id].player;if(p&&p.pauseVideo)p.pauseVideo();});});
-    buildUI();initRepoSounds();
+
+    async function searchOrLoad(id) {
+      const q = document.getElementById(`q-${id}`).value.trim();
+      const box = document.getElementById(`res-${id}`);
+      if (!q) return;
+
+      const directId = extractVideoId(q);
+      if (directId) {
+        box.classList.remove("open");
+        loadVideoById(id, directId);
+        return;
+      }
+
+      const key = getApiKey();
+      if (!key) {
+        box.innerHTML = `
+          <div style="font-size:0.76rem; color:var(--muted); padding:4px;">
+            Para buscar directo aquí, agrega tu clave gratuita en <b>⚙️ API</b> o carga un <b>📂 JSON</b>.
+          </div>
+          <a class="btn" style="text-decoration:none;" target="_blank"
+             href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}">
+            🔎 Abrir búsqueda en YouTube
+          </a>
+        `;
+        box.classList.add("open");
+        return;
+      }
+
+      box.innerHTML = `<div style="font-size:0.76rem; color:var(--muted); padding:4px;">Buscando...</div>`;
+      box.classList.add("open");
+      try {
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=5&q=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}`;
+        const resp = await fetch(url);
+        const data = await resp.json();
+        if (!data.items || !data.items.length) {
+          box.innerHTML = `<div style="font-size:0.76rem; color:#ff7a85; padding:4px;">No se encontraron resultados.</div>`;
+          return;
+        }
+        box.innerHTML = "";
+        data.items.forEach(item => {
+          const vid = item.id.videoId;
+          const title = item.snippet.title;
+          const ch = item.snippet.channelTitle;
+          const thumb = (item.snippet.thumbnails.medium || item.snippet.thumbnails.default).url;
+          const btn = document.createElement("button");
+          btn.className = "result-item";
+          btn.innerHTML = `
+            <img src="${thumb}" alt="" />
+            <div>
+              <div class="result-title">${title}</div>
+              <div class="result-ch">${ch}</div>
+            </div>
+          `;
+          btn.addEventListener("click", () => {
+            box.classList.remove("open");
+            loadVideoById(id, vid);
+          });
+          box.appendChild(btn);
+        });
+      } catch (err) {
+        box.innerHTML = `<div style="font-size:0.76rem; color:#ff7a85; padding:4px;">Error al buscar. Revisa tu clave en ⚙️ API.</div>`;
+      }
+    }
+
+    function loadVideoById(id, vid, autoPlay = false) {
+      if (!apiReady) {
+        alert("La API de YouTube aún carga. Reintenta en 2 segundos.");
+        return;
+      }
+      const d = state[id];
+      d.videoId = vid;
+      d.cue = 0; d.loopA = null; d.loopB = null;
+      document.getElementById(`loopInfo-${id}`).textContent = "";
+      document.getElementById(`loop-${id}`).classList.remove("btn-active");
+
+      if (d.player && d.player.cueVideoById) {
+        if (autoPlay && d.player.loadVideoById) d.player.loadVideoById(vid);
+        else d.player.cueVideoById(vid);
+        applyVolumes();
+      } else {
+        d.player = new YT.Player(`yt-${id}`, {
+          videoId: vid,
+          playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: 1 },
+          events: {
+            onReady: () => {
+              applyVolumes();
+              if (autoPlay) d.player.playVideo();
+            },
+            onStateChange: e => onDeckStateChange(id, e.data)
+          }
+        });
+      }
+    }
+
+    function onDeckStateChange(id, ytState) {
+      const playing = ytState === YT.PlayerState.PLAYING;
+      state[id].playing = playing;
+      document.getElementById(`dot-${id}`).classList.toggle("playing", playing);
+      document.getElementById(`jog-${id}`).classList.toggle("spinning", playing);
+      document.getElementById(`play-${id}`).textContent = playing ? "❚❚ PAUSA" : "▶ PLAY";
+      if (playing) applyVolumes();
+    }
+
+    function togglePlay(id) {
+      const p = state[id].player;
+      if (!p || !p.getPlayerState) return;
+      if (p.getPlayerState() === YT.PlayerState.PLAYING) p.pauseVideo();
+      else p.playVideo();
+    }
+
+    function setCueHere(id) {
+      const p = state[id].player;
+      if (!p || !p.getCurrentTime) return;
+      state[id].cue = p.getCurrentTime() || 0;
+      document.getElementById(`loopInfo-${id}`).textContent = `CUE ${fmtTime(state[id].cue)}`;
+    }
+
+    function triggerCue(id) {
+      const p = state[id].player;
+      if (!p || !p.seekTo) return;
+      p.seekTo(state[id].cue || 0, true);
+      p.playVideo();
+    }
+
+    function toggleLoop(id) {
+      const d = state[id];
+      const p = d.player;
+      if (!p || !p.getCurrentTime) return;
+      const btn = document.getElementById(`loop-${id}`);
+      const t = p.getCurrentTime() || 0;
+      if (d.loopA === null) {
+        d.loopA = t;
+        btn.classList.add("btn-active");
+        document.getElementById(`loopInfo-${id}`).textContent = `A: ${fmtTime(d.loopA)} → B?`;
+      } else if (d.loopB === null) {
+        if (t > d.loopA + 0.3) {
+          d.loopB = t;
+          document.getElementById(`loopInfo-${id}`).textContent = `LOOP ${fmtTime(d.loopA)}-${fmtTime(d.loopB)}`;
+        } else {
+          clearLoop(id);
+        }
+      } else {
+        clearLoop(id);
+      }
+    }
+
+    function clearLoop(id) {
+      state[id].loopA = null; state[id].loopB = null;
+      document.getElementById(`loop-${id}`).classList.remove("btn-active");
+      document.getElementById(`loopInfo-${id}`).textContent = "";
+    }
+
+    function applyVolumes() {
+      const cf = crossfaderValue / 100;
+      const leftGain = Math.min(1, (1 - cf) * 2);
+      const rightGain = Math.min(1, cf * 2);
+      const master = masterVolume / 100;
+      const duckFactor = (micActive || aiSpeaking) ? (duckLevel / 100) : 1;
+
+      DECK_CONFIG.forEach(cfg => {
+        const d = state[cfg.id];
+        if (!d.player || !d.player.setVolume) return;
+        const sideGain = cfg.side === "left" ? leftGain : rightGain;
+        d.player.setVolume(Math.round(d.vol * sideGain * master * duckFactor));
+      });
+    }
+
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    setInterval(() => {
+      DECK_CONFIG.forEach(cfg => {
+        const d = state[cfg.id];
+        const p = d.player;
+        if (!p || !p.getCurrentTime || !p.getDuration) return;
+        const dur = p.getDuration() || 0;
+        const cur = p.getCurrentTime() || 0;
+        if (dur > 0 && !d.seeking) {
+          document.getElementById(`seek-${cfg.id}`).value = (cur / dur) * 100;
+        }
+        document.getElementById(`cur-${cfg.id}`).textContent = fmtTime(cur);
+        document.getElementById(`dur-${cfg.id}`).textContent = fmtTime(dur);
+        if (d.loopA !== null && d.loopB !== null && cur >= d.loopB) p.seekTo(d.loopA, true);
+
+        if (aiAutoMode && d.playing && dur > 35 && (dur - cur) <= 20 && lastAutoDeckTrigger !== `${cfg.id}:${d.videoId}`) {
+          lastAutoDeckTrigger = `${cfg.id}:${d.videoId}`;
+          askAgent("La canción actual está por terminar. Sugiere e inicia el siguiente tema alegre para la fiesta con una frase corta.");
+        }
+      });
+    }, 250);
+
+    document.getElementById("masterVol").addEventListener("input", e => {
+      masterVolume = Number(e.target.value);
+      document.getElementById("masterVal").textContent = `${masterVolume}%`;
+      applyVolumes();
+    });
+
+    const cfEl = document.getElementById("crossfader");
+    function updateCrossfaderUI(val) {
+      crossfaderValue = val;
+      const leftPct = Math.round(100 - val);
+      const rightPct = Math.round(val);
+      document.getElementById("cfReadout").textContent =
+        val === 50 ? "CENTRO (50 / 50)" : `IZQ ${leftPct}% / DER ${rightPct}%`;
+      applyVolumes();
+    }
+
+    cfEl.addEventListener("input", e => {
+      if (autoMixTimer) { clearInterval(autoMixTimer); autoMixTimer = null; }
+      updateCrossfaderUI(Number(e.target.value));
+    });
+
+    document.getElementById("autoMixBtn").addEventListener("click", () => {
+      if (autoMixTimer) { clearInterval(autoMixTimer); autoMixTimer = null; return; }
+      const target = crossfaderValue < 50 ? 100 : 0;
+      const step = target > crossfaderValue ? 1 : -1;
+      autoMixTimer = setInterval(() => {
+        const next = crossfaderValue + step;
+        cfEl.value = next;
+        updateCrossfaderUI(next);
+        if ((step > 0 && next >= target) || (step < 0 && next <= target)) {
+          clearInterval(autoMixTimer); autoMixTimer = null;
+        }
+      }, 60);
+    });
+
+    document.getElementById("stopAllBtn").addEventListener("click", () => {
+      DECK_CONFIG.forEach(cfg => {
+        const p = state[cfg.id].player;
+        if (p && p.pauseVideo) p.pauseVideo();
+      });
+    });
+
+    buildUI();
+    initRepoSounds();
+    cargarPlaylistDesdeRepo();
   </script>
 </body>
 </html>
