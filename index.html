@@ -843,7 +843,7 @@
     </div>
   </div>
 
-  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="https://www.youtube.com/iframe_api" defer></script>
   <script>
     // === EDITA AQUÍ TUS SONIDOS DE LA CARPETA sonidos/ EN GITHUB ===
     const REPOS_SOUNDS = [
@@ -862,6 +862,7 @@
 
     const state = {};
     let apiReady = false;
+    let youtubeApiWaiters = [];
     let masterVolume = 90;
     let fxVolume = 85;
     let crossfaderValue = 50;
@@ -973,6 +974,17 @@
       setAiLog(`📂 <b>${escapeHtml(source)}</b> cargado: <b>${tracks.length} canciones</b> listas para mezclar.`);
     }
 
+    function waitForYouTubeApi(timeout = 15000) {
+      if (apiReady) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const waiter = { resolve, reject, timeoutId: setTimeout(() => {
+          youtubeApiWaiters = youtubeApiWaiters.filter(item => item !== waiter);
+          reject(new Error("La API de YouTube no respondió. Recarga la página e inténtalo de nuevo."));
+        }, timeout) };
+        youtubeApiWaiters.push(waiter);
+      });
+    }
+
     // === CARGA DE playlist.json ===
     async function cargarPlaylistDesdeRepo() {
       try {
@@ -996,12 +1008,16 @@
       e.target.value = "";
     });
 
-    function cargarSiguienteDePlaylist(deckId) {
+    async function cargarSiguienteDePlaylist(deckId) {
       if (!playlistQueue.length) return null;
-      if (playlistIndex >= playlistQueue.length) playlistIndex = 0;
-      const track = playlistQueue[playlistIndex++];
-      loadVideoById(deckId, track.id, true);
-      return `${track.titulo} (${playlistIndex}/${playlistQueue.length})`;
+      await waitForYouTubeApi();
+      const index = playlistIndex % playlistQueue.length;
+      const track = playlistQueue[index];
+      if (!loadVideoById(deckId, track.id, true)) {
+        throw new Error(`No se pudo iniciar la carga de "${track.titulo}".`);
+      }
+      playlistIndex = (index + 1) % playlistQueue.length;
+      return `${escapeHtml(track.titulo)} (${index + 1}/${playlistQueue.length})`;
     }
 
     // === VOZ DEL AGENTE DJ (TTS con Talkover) ===
@@ -1316,27 +1332,52 @@
       aiBusy = true;
       setAiStatus("Pensando...");
       try {
-        const plan = await callBrain(prompt);
-        if (!plan) throw new Error("No se pudo interpretar la respuesta del Agente.");
-
-        const deckId = ["A","B","C","D"].includes(plan.plato) ? plan.plato : pickNextDeck();
+        const usingPlaylist = playlistQueue.length > 0;
+        let deckId = pickNextDeck();
         let loadedInfo = "";
+        let brainError = null;
 
-        if (plan.busqueda || playlistQueue.length) {
+        if (usingPlaylist) {
           setAiStatus(`Cargando en Plato ${deckId}...`);
-          const title = await searchFirstAndLoad(deckId, plan.busqueda || "");
-          if (title) loadedInfo = ` | 🎵 Plato ${deckId}: <b>${title}</b>`;
-          else if (plan.busqueda) loadedInfo = ` | 🔎 Escrito "${plan.busqueda}" en Plato ${deckId}`;
+          const title = await cargarSiguienteDePlaylist(deckId);
+          loadedInfo = ` | 🎵 Plato ${deckId}: <b>${title}</b>`;
+        }
+
+        let plan;
+        try {
+          plan = await callBrain(prompt);
+          if (!plan) throw new Error("No se pudo interpretar la respuesta del Agente.");
+        } catch (error) {
+          if (!usingPlaylist) throw error;
+          brainError = error;
+          plan = {
+            hablar: "¡Que no pare la fiesta! Ahí les va el siguiente temazo, ¡arriba esas manos!",
+            fx: "ninguno",
+            automix: true,
+            plato: deckId
+          };
+        }
+
+        if (!usingPlaylist) {
+          deckId = ["A","B","C","D"].includes(plan.plato) ? plan.plato : pickNextDeck();
+          if (plan.busqueda) {
+            setAiStatus(`Cargando en Plato ${deckId}...`);
+            const title = await searchFirstAndLoad(deckId, plan.busqueda);
+            if (title) loadedInfo = ` | 🎵 Plato ${deckId}: <b>${escapeHtml(title)}</b>`;
+            else loadedInfo = ` | ⚠️ No se cargó "${escapeHtml(plan.busqueda)}" en Plato ${deckId}`;
+          }
         }
 
         if (plan.fx && plan.fx !== "ninguno") playSynthFX(plan.fx);
 
         if (plan.hablar) {
           setAiStatus("Hablando...");
-          setAiLog(`🎙️ <b>DJ IA:</b> "${plan.hablar}"${loadedInfo}`);
+          const warning = brainError ? "<br>⚠️ Se cargó la pista; el Agente IA no respondió." : "";
+          setAiLog(`🎙️ <b>DJ IA:</b> "${escapeHtml(plan.hablar)}"${loadedInfo}${warning}`);
           await speakDJ(plan.hablar);
         } else {
-          setAiLog(`🤖 Ejecutado.${loadedInfo}`);
+          const warning = brainError ? "<br>⚠️ Se cargó la pista; el Agente IA no respondió." : "";
+          setAiLog(`🤖 Ejecutado.${loadedInfo}${warning}`);
         }
 
         if (plan.automix) startAutoMixTo(deckId);
@@ -1479,7 +1520,14 @@
       });
     }
 
-    function onYouTubeIframeAPIReady() { apiReady = true; }
+    function onYouTubeIframeAPIReady() {
+      apiReady = true;
+      youtubeApiWaiters.forEach(waiter => {
+        clearTimeout(waiter.timeoutId);
+        waiter.resolve();
+      });
+      youtubeApiWaiters = [];
+    }
 
     function extractVideoId(input) {
       if (!input) return null;
@@ -1565,7 +1613,7 @@
     function loadVideoById(id, vid, autoPlay = false) {
       if (!apiReady) {
         alert("La API de YouTube aún carga. Reintenta en 2 segundos.");
-        return;
+        return false;
       }
       const d = state[id];
       d.videoId = vid;
@@ -1586,10 +1634,26 @@
               applyVolumes();
               if (autoPlay) d.player.playVideo();
             },
+            onError: e => showYouTubePlayerError(id, e.data),
             onStateChange: e => onDeckStateChange(id, e.data)
           }
         });
       }
+      return true;
+    }
+
+    function showYouTubePlayerError(deckId, code) {
+      const reasons = {
+        2: "ID de video inválido",
+        5: "error del reproductor HTML5",
+        100: "video eliminado o privado",
+        101: "el video no permite reproducción incrustada",
+        150: "el video no permite reproducción incrustada",
+        153: "YouTube no recibió información válida del sitio"
+      };
+      const reason = reasons[code] || `error ${code}`;
+      setAiStatus("Error al cargar pista");
+      setAiLog(`⚠️ No se pudo reproducir la pista en Plato ${deckId}: ${reason}. Prueba otro enlace de YouTube.`);
     }
 
     function onDeckStateChange(id, ytState) {
