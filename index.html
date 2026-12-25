@@ -828,7 +828,7 @@
     <div class="modal">
       <h2>🎈 Guía Súper Fácil (¿Qué hace cada botón?)</h2>
       <ul>
-        <li><b>📂 JSON:</b> Sube tu archivo <code>playlist.json</code> con 40–50 canciones (si ya lo subiste a GitHub Pages, se carga solo al abrir).</li>
+        <li><b>📂 JSON:</b> Sube una lista de enlaces o canciones con <code>id</code>, <code>videoId</code> o <code>url</code>. Acepta listas directas o dentro de <code>canciones</code>, <code>songs</code>, <code>tracks</code>, <code>videos</code>, <code>playlist</code> o <code>items</code>. Si subes <code>playlist.json</code> a GitHub Pages, se carga sola al abrir.</li>
         <li><b>🤖 AGENTE DJ IA:</b> Escríbele qué música quieres o activa <b>PILOTO</b> para que cuando falten 20 segundos él solo tome la siguiente canción del JSON, anime con voz y mezcle.</li>
         <li><b>🎙️ MIC (Micrófono):</b> Tócalo para hablar en vivo. Al encenderlo, la música baja solita para que te escuchen bien.</li>
         <li><b>Buscador del plato:</b> Escribe el nombre de la canción (o pega un link) y dale <b>BUSCAR</b>.</li>
@@ -928,35 +928,70 @@
     function setAiStatus(text) { document.getElementById("aiStatus").textContent = text; }
     function setAiLog(html) { document.getElementById("aiLog").innerHTML = html; }
 
+    function normalizePlaylist(data) {
+      const listKey = data && ["canciones", "songs", "tracks", "videos", "playlist", "items"]
+        .find(key => Array.isArray(data[key]));
+      const entries = Array.isArray(data) ? data : listKey ? data[listKey] : null;
+
+      if (!entries || !entries.length) {
+        throw new Error("El JSON debe contener una lista no vacía de canciones.");
+      }
+
+      return entries.map((entry, index) => {
+        const track = typeof entry === "string" ? { url: entry } : entry;
+        if (!track || typeof track !== "object" || Array.isArray(track)) {
+          throw new Error(`La canción ${index + 1} debe ser un enlace o un objeto.`);
+        }
+
+        const resourceId = track.snippet?.resourceId?.videoId;
+        const rawVideoId = track.videoId || track.video_id || track.id?.videoId || track.id ||
+          resourceId || track.url || track.link || track.youtube || track.videoUrl || track.video_url;
+        const id = extractVideoId(String(rawVideoId || ""));
+        if (!id) {
+          throw new Error(`No se encontró un ID o enlace de YouTube válido en la canción ${index + 1}.`);
+        }
+
+        const title = track.titulo || track.title || track.name || track.snippet?.title || id;
+        return { id, titulo: String(title) };
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    function showPlaylistError(source, error) {
+      setAiLog(`⚠️ No se pudo cargar <b>${escapeHtml(source)}</b>: ${escapeHtml(error.message || error)}`);
+    }
+
+    function setPlaylist(data, source) {
+      const tracks = normalizePlaylist(data);
+      playlistQueue = tracks;
+      playlistIndex = 0;
+      setAiLog(`📂 <b>${escapeHtml(source)}</b> cargado: <b>${tracks.length} canciones</b> listas para mezclar.`);
+    }
+
     // === CARGA DE playlist.json ===
     async function cargarPlaylistDesdeRepo() {
       try {
-        const resp = await fetch("playlist.json", { cache: "no-store" });
-        if (!resp.ok) return;
-        const data = await resp.json();
-        if (Array.isArray(data) && data.length) {
-          playlistQueue = data;
-          playlistIndex = 0;
-          setAiLog(`📂 <b>playlist.json</b> cargado desde GitHub: <b>${data.length} canciones</b> listas para mezclar.`);
-        }
-      } catch (e) {}
+        const resp = await fetch(new URL("playlist.json", document.baseURI), { cache: "no-store" });
+        if (resp.status === 404) return;
+        if (!resp.ok) throw new Error(`el servidor respondió ${resp.status}`);
+        setPlaylist(await resp.json(), "playlist.json");
+      } catch (error) {
+        showPlaylistError("playlist.json", error);
+      }
     }
 
     document.getElementById("playlistUpload").addEventListener("change", async e => {
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        const text = await file.text();
-        const data = JSON.parse(text);
-        if (Array.isArray(data) && data.length) {
-          playlistQueue = data;
-          playlistIndex = 0;
-          setAiLog(`📂 Cargadas <b>${data.length} canciones</b> desde <b>${file.name}</b>.`);
-        } else {
-          alert("El archivo JSON no contiene una lista de canciones válida.");
-        }
-      } catch (err) {
-        alert("El archivo JSON no es válido.");
+        setPlaylist(JSON.parse(await file.text()), file.name);
+      } catch (error) {
+        showPlaylistError(file.name, error);
       }
       e.target.value = "";
     });
@@ -965,10 +1000,8 @@
       if (!playlistQueue.length) return null;
       if (playlistIndex >= playlistQueue.length) playlistIndex = 0;
       const track = playlistQueue[playlistIndex++];
-      const vid = track.id || extractVideoId(track.url || "");
-      if (!vid) return null;
-      loadVideoById(deckId, vid, true);
-      return `${track.titulo || vid} (${playlistIndex}/${playlistQueue.length})`;
+      loadVideoById(deckId, track.id, true);
+      return `${track.titulo} (${playlistIndex}/${playlistQueue.length})`;
     }
 
     // === VOZ DEL AGENTE DJ (TTS con Talkover) ===
