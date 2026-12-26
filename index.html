@@ -210,6 +210,60 @@
       gap: 12px;
     }
 
+    .playlist-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0;
+      padding: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .playlist-panel[hidden] { display: none; }
+
+    .playlist-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--deck-b);
+      font-weight: 800;
+    }
+
+    .playlist-hint {
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 500;
+    }
+
+    .playlist-tracks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .playlist-track {
+      padding: 8px 10px;
+      overflow: hidden;
+      background: var(--panel-light);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .playlist-track:hover, .playlist-track:focus-visible {
+      border-color: var(--deck-b);
+      outline: none;
+    }
+
     @media (max-width: 900px) {
       .decks-grid { grid-template-columns: 1fr; }
     }
@@ -731,6 +785,14 @@
     </div>
   </section>
 
+  <section class="playlist-panel" id="playlistPanel" hidden aria-label="Lista de canciones">
+    <div class="playlist-header">
+      <span>🎵 LISTA DE CANCIONES</span>
+      <span class="playlist-hint">Selecciona una canción para cargarla en un plato vacío</span>
+    </div>
+    <div class="playlist-tracks" id="playlistTracks"></div>
+  </section>
+
   <main class="decks-grid" id="decksGrid"></main>
 
   <section class="fx-panel">
@@ -828,7 +890,7 @@
     <div class="modal">
       <h2>🎈 Guía Súper Fácil (¿Qué hace cada botón?)</h2>
       <ul>
-        <li><b>📂 JSON:</b> Sube una lista de enlaces o canciones con <code>id</code>, <code>videoId</code> o <code>url</code>. Acepta listas directas o dentro de <code>canciones</code>, <code>songs</code>, <code>tracks</code>, <code>videos</code>, <code>playlist</code> o <code>items</code>. Si subes <code>playlist.json</code> a GitHub Pages, se carga sola al abrir.</li>
+        <li><b>📂 JSON:</b> Sube una lista de enlaces o canciones con <code>id</code>, <code>videoId</code> o <code>url</code>. Acepta listas directas o dentro de <code>canciones</code>, <code>songs</code>, <code>tracks</code>, <code>videos</code>, <code>playlist</code> o <code>items</code>. Si subes <code>playlist.json</code> a GitHub Pages, se carga sola al abrir. Selecciona una canción de la lista para cargarla en un plato vacío.</li>
         <li><b>🤖 AGENTE DJ IA:</b> Escríbele qué música quieres o activa <b>PILOTO</b> para que cuando falten 20 segundos él solo tome la siguiente canción del JSON, anime con voz y mezcle.</li>
         <li><b>🎙️ MIC (Micrófono):</b> Tócalo para hablar en vivo. Al encenderlo, la música baja solita para que te escuchen bien.</li>
         <li><b>Buscador del plato:</b> Escribe el nombre de la canción (o pega un link) y dale <b>BUSCAR</b>.</li>
@@ -971,7 +1033,43 @@
       const tracks = normalizePlaylist(data);
       playlistQueue = tracks;
       playlistIndex = 0;
+      renderPlaylist();
       setAiLog(`📂 <b>${escapeHtml(source)}</b> cargado: <b>${tracks.length} canciones</b> listas para mezclar.`);
+    }
+
+    function renderPlaylist() {
+      const panel = document.getElementById("playlistPanel");
+      const list = document.getElementById("playlistTracks");
+      list.replaceChildren();
+      panel.hidden = playlistQueue.length === 0;
+
+      playlistQueue.forEach((track, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "playlist-track";
+        button.textContent = `${index + 1}. ${track.titulo}`;
+        button.title = track.titulo;
+        button.addEventListener("click", () => loadPlaylistTrack(track));
+        list.appendChild(button);
+      });
+    }
+
+    async function loadPlaylistTrack(track) {
+      try {
+        await waitForYouTubeApi();
+        const deck = DECK_CONFIG.find(cfg => !state[cfg.id].videoId);
+        if (!deck) {
+          setAiLog("⚠️ Los cuatro platos ya tienen una canción. Libera uno antes de cargar otra pista.");
+          return;
+        }
+        if (!loadVideoById(deck.id, track.id)) {
+          throw new Error("No se pudo iniciar el reproductor de YouTube.");
+        }
+        document.getElementById(`q-${deck.id}`).value = track.titulo;
+        setAiLog(`🎵 <b>${escapeHtml(track.titulo)}</b> cargada en el Plato ${deck.id}.`);
+      } catch (error) {
+        setAiLog(`⚠️ No se pudo cargar <b>${escapeHtml(track.titulo)}</b>: ${escapeHtml(error.message || error)}`);
+      }
     }
 
     function waitForYouTubeApi(timeout = 15000) {
