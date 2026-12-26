@@ -894,6 +894,7 @@
         <li><b>🤖 AGENTE DJ IA:</b> Escríbele qué música quieres o activa <b>PILOTO</b> para que cuando falten 20 segundos él solo tome la siguiente canción del JSON, anime con voz y mezcle.</li>
         <li><b>🎙️ MIC (Micrófono):</b> Tócalo para hablar en vivo. Al encenderlo, la música baja solita para que te escuchen bien.</li>
         <li><b>Buscador del plato:</b> Escribe el nombre de la canción (o pega un link) y dale <b>BUSCAR</b>.</li>
+        <li><b>✕ VACIAR:</b> Quita la canción de ese plato para poder cargar otra.</li>
         <li><b>▶ PLAY / ❚❚ PAUSA:</b> Arranca o detiene ese plato.</li>
         <li><b>SET CUE / CUE:</b> Marca un punto exacto de la canción y salta a él de un toque.</li>
         <li><b>LOOP / CLR:</b> Repite una parte de la canción sin parar. <b>CLR</b> quita la repetición.</li>
@@ -1532,7 +1533,10 @@
               <span class="status-dot" id="dot-${cfg.id}"></span>
               <span>${cfg.label}</span>
             </div>
-            <span class="group-tag">${cfg.side === "left" ? "Canal L" : "Canal R"}</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="group-tag">${cfg.side === "left" ? "Canal L" : "Canal R"}</span>
+              <button class="btn" type="button" aria-label="Vaciar Plato ${cfg.id}" onclick="clearDeck('${cfg.id}')">✕ VACIAR</button>
+            </div>
           </div>
 
           <div class="search-row">
@@ -1730,7 +1734,7 @@
           events: {
             onReady: () => {
               applyVolumes();
-              if (autoPlay) d.player.playVideo();
+              if (autoPlay && d.player) d.player.playVideo();
             },
             onError: e => showYouTubePlayerError(id, e.data),
             onStateChange: e => onDeckStateChange(id, e.data)
@@ -1738,6 +1742,39 @@
         });
       }
       return true;
+    }
+
+    function clearDeck(id) {
+      const d = state[id];
+      if (!d) return;
+
+      const playerWrap = document.getElementById(`q-${id}`).closest(".deck").querySelector(".player-wrap");
+      if (d.player) d.player.destroy();
+      d.player = null;
+      d.videoId = null;
+      d.cue = 0;
+      d.loopA = null;
+      d.loopB = null;
+      d.playing = false;
+      d.seeking = false;
+
+      const playerTarget = document.createElement("div");
+      playerTarget.id = `yt-${id}`;
+      playerWrap.replaceChildren(playerTarget);
+
+      document.getElementById(`q-${id}`).value = "";
+      document.getElementById(`res-${id}`).classList.remove("open");
+      document.getElementById(`res-${id}`).replaceChildren();
+      document.getElementById(`seek-${id}`).value = 0;
+      document.getElementById(`cur-${id}`).textContent = "0:00";
+      document.getElementById(`dur-${id}`).textContent = "0:00";
+      document.getElementById(`loopInfo-${id}`).textContent = "";
+      document.getElementById(`loop-${id}`).classList.remove("btn-active");
+      document.getElementById(`play-${id}`).textContent = "▶ PLAY";
+      document.getElementById(`dot-${id}`).classList.remove("playing");
+      document.getElementById(`jog-${id}`).classList.remove("spinning");
+      setAiLog(`🧹 Plato ${id} vacío. Ya puedes cargar otra canción.`);
+      applyVolumes();
     }
 
     function showYouTubePlayerError(deckId, code) {
